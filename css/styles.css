@@ -1548,3 +1548,49 @@ html:has(.backdrop:not([hidden])) { overflow:hidden; }
 @media(max-width:600px) {
   .drawer-panel .panel-head, #drawerBody { padding:16px; }
 }
+
+/* Supabase-backed Contact Message Form */
+.contact-form { display: grid; gap: 18px; }
+.cf-field { display: grid; gap: 7px; }
+.cf-field input,
+.cf-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font: 400 15px/1.5 var(--font-sans);
+  resize: vertical;
+  transition: border-color 160ms var(--ease), background 160ms var(--ease);
+}
+.cf-field input:focus,
+.cf-field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.cf-hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+.cf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.cf-actions .start {
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.cf-actions .start:disabled { opacity: 0.6; cursor: wait; }
+.cf-status {
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+.cf-status.ok { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+.cf-status.err { border-color: var(--risk); color: var(--risk); background: var(--risk-soft); }
+@media(max-width:600px) {
+  #contactBackdrop .panel-body { padding: 16px; }
+}
