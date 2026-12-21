@@ -138,35 +138,28 @@ const DIAGRAMS = {
    -------------------------------------------------------------------------- */
 const PROJECTS = [
   {
-    id: "repomind",
-    flagship: true,
-    num: "01",
-    cat: "hackathon",
-    categoryLabel: "Hackathon · Open Source",
-    year: "Oct 2026",
-    title: "RepoMind",
-    subtitle: "Good-First-Issue Matchmaker · AST Isolation Score",
-    summary:
-      "Inside a 4-person NST Hacktoberfest team building RepoMind (AdiYogeeZ), I contributed the static AST isolation scorer that helps newcomers avoid high-blast-radius core files when choosing their first open-source issue.",
-    contribution: "Authored PR #2 (+292 / −40 lines across 4 files): backend scorer compute_isolation_score_meta() plus frontend isolation labels and draft patch UI.",
-    tech: "FastAPI · SQLAlchemy Async · TypeScript · Next.js 14 · AST Analysis",
-    diagram: "repomind",
-    diagramLabel: "FIG. 02 — AST ISOLATION HEURISTIC",
-    github: "https://github.com/Anuraj070/AdiYogeeZ",
-    live: "https://adiyogeez.vercel.app",
-    problem: "First-time contributors frequently pick open-source issues that silently touch heavily imported core modules, causing intimidating regressions and stalled PRs.",
-    challenge: "Estimating edit safety statically without executing untrusted repository code or relying solely on LLM intuition.",
+    id: "worldquant",
+    chapterTitle: "Quant",
+    cat: "quant",
+    categoryLabel: "Quant Research",
+    year: "2026",
+    title: "WorldQuant BRAIN Research Pipeline",
+    subtitle: "Testing equity signals against historical market data",
+    tech: "Python · REST API · JSONL Logging",
+    github: "",
+    live: "",
+    problem: "Testing one signal at a time made it hard to compare results across runs or see why a candidate failed.",
+    challenge: "A high Sharpe ratio alone can hide frequent trading or steep losses. I wanted to review turnover and drawdown alongside returns.",
     bullets: [
-      "Implemented compute_isolation_score_meta() in backend/app/api/routes_contribution.py querying AST Dependency edges stored in SQLite.",
-      "Classified target files into safe leaf nodes vs. coupled core hubs based on incoming caller counts.",
-      "Updated ContributionAssistantView.tsx, api.ts, and types.ts to surface safety scores and draft Git patch UX."
+      "Built a Python client that checks candidate signals, submits them to the BRAIN API and logs each result in JSONL for comparison.",
+      "Simulated 71 candidates. Thirteen passed my filters. The best automated result had a Sharpe ratio of 2.17 and fitness of 1.51.",
+      "A separate multi-factor batch reached 2.64 Sharpe, 2.28 Fitness, and 15.6% turnover (simulated backtest figures)."
     ],
-    outcome: "Merged as PR #2 into the live 4-person team deployment on Vercel."
+    outcome: "I can now compare failed and successful tests without rerunning the entire batch. The figures describe historical simulations only."
   },
   {
     id: "gharsetu",
-    flagship: true,
-    num: "02",
+    chapterTitle: "GharSetu",
     cat: "personal",
     categoryLabel: "Product Prototype",
     year: "2026",
@@ -177,6 +170,7 @@ const PROJECTS = [
     contribution: "Designed and deployed the full prototype, deterministic offline-resilient scoping engine, benchmark catalog, and milestone tracker UI.",
     tech: "FastAPI · Python 3.11 · Pydantic · SQLite3 · Vanilla JS · Tailwind CSS",
     diagram: "gharsetu",
+    preview: "gharsetu",
     diagramLabel: "FIG. 03 — PLANNING & STANDARDISATION FLOW",
     github: "https://github.com/Anuraj070/Ghar-Setu",
     live: "https://gharsetu-5vze.onrender.com",
@@ -185,14 +179,40 @@ const PROJECTS = [
     bullets: [
       "Engineered an offline-resilient deterministic estimation core grounded in standard CPWD reference schedules.",
       "Built category filtering, itemized quote-request drawers, and simulated project tracking with honest prototype disclaimers.",
-      "Deployed publicly as a live interactive prototype on Render."
+      "Deployed the prototype on Render. The demo can take a minute to start after inactivity."
     ],
     outcome: "Demonstrates the complete planning & standardisation workflow without claiming live contractor dispatch or payments."
   },
   {
+    id: "repomind",
+    chapterTitle: "RepoMind",
+    cat: "hackathon",
+    categoryLabel: "Team hackathon",
+    year: "Oct 2026",
+    title: "RepoMind",
+    subtitle: "Good-First-Issue Matchmaker · AST Isolation Score",
+    summary:
+      "Inside a 4-person NST Hacktoberfest team building RepoMind (AdiYogeeZ), I contributed the static AST isolation scorer that helps newcomers avoid high-blast-radius core files when choosing their first open-source issue.",
+    contribution: "Authored PR #2 (+292 / −40 lines across 4 files): backend scorer compute_isolation_score_meta() plus frontend isolation labels and draft patch UI.",
+    tech: "FastAPI · SQLAlchemy Async · TypeScript · Next.js 14 · AST Analysis",
+    diagram: "repomind",
+    diagramLabel: "FIG. 02 — AST ISOLATION HEURISTIC",
+    github: "https://github.com/adhithyapandiri-a11y/AdiYogeeZ/pull/2",
+    sourceLabel: "Merged PR #2",
+    preview: "repomind",
+    live: "https://adiyogeez.vercel.app",
+    problem: "An issue can look small even when many other files depend on the code that needs editing.",
+    challenge: "I needed a way to flag widely used files without running unfamiliar code. I used the dependency graph our team had already built.",
+    bullets: [
+      "Implemented compute_isolation_score_meta() in backend/app/api/routes_contribution.py querying AST Dependency edges stored in SQLite.",
+      "Used incoming references to flag heavily shared files for closer review.",
+      "Displayed risk labels and added a draft Git patch workflow to the contribution screen."
+    ],
+    outcome: "Our four-person team selected two of my ideas and merged my changes in PR #2. The score estimates how many files might be affected. A low count cannot guarantee a safe edit."
+  },
+  {
     id: "ashavani",
-    flagship: true,
-    num: "03",
+    chapterTitle: "AshaVani",
     cat: "hackathon",
     categoryLabel: "Voice AI Hackathon",
     year: "Build Bengaluru 2.0",
@@ -206,7 +226,7 @@ const PROJECTS = [
     diagramLabel: "FIG. 04 — VOICE PROCESSING PIPELINE",
     github: "https://github.com/Anuraj070/ashavani",
     live: "",
-    problem: "Over 1 million frontline ASHA workers manually complete paper registers outdoors across languages and noisy environments.",
+    problem: "ASHA workers need to record field visits across languages, often in noisy surroundings.",
     challenge: "Balancing faint outdoor voice capture and multi-script parsing while preventing unsafe AI hallucinations on medical danger signs.",
     bullets: [
       "Real-time Web Audio Auto-dB AGC normalizes faint speech and encodes Float32 PCM to 16kHz mono 16-bit WAV.",
@@ -217,7 +237,7 @@ const PROJECTS = [
   },
   {
     id: "cashfree-sarvam",
-    flagship: false,
+    chapterTitle: "Voice AI",
     cat: "hackathon",
     categoryLabel: "Buildathon · Selection",
     year: "Nov 21, 2026",
@@ -229,35 +249,15 @@ const PROJECTS = [
     problem: "Explore how real-time conversational Voice AI can streamline user interactions around Cashfree payment workflows.",
     challenge: "Coordinating live speech latency, agent reliability, and a crisp team demo inside strict hackathon time limits.",
     bullets: [
-      "Cleared preliminary screening into the top ~6% (150 selected from 2,500+ registrants) with a team of 5.",
+      "Selected among 150 participants from 2,500+ registrations. I worked on a team of five.",
       "Built and demoed a working Voice AI relay agent at the in-person Bengaluru buildathon.",
       "Earned official Cashfree × Sarvam AI Buildathon participation certificate (21 Nov 2026)."
     ],
     outcome: "Did not place among winners; gained real-world hackathon scoping, live debugging, and pitch execution experience."
   },
   {
-    id: "worldquant",
-    flagship: false,
-    cat: "quant",
-    categoryLabel: "Quant Research",
-    year: "2026",
-    title: "WorldQuant BRAIN Research Pipeline",
-    subtitle: "Automated Python alpha-mining & diagnostic mutation workflow (private)",
-    tech: "Python · REST API · JSONL Logging",
-    github: "",
-    live: "",
-    problem: "Single-expression manual backtesting makes iterating on turnover, drawdown, and correlation gates slow and error-prone.",
-    challenge: "Structuring reproducible hypothesis batches and diagnosing failed risk gates without leaking proprietary research.",
-    bullets: [
-      "Built alpha_miner.py, alpha_generator.py, and brain_client.py with dry-run validation and JSONL logs.",
-      "Verified local logs: 71 candidates evaluated, 13 passed gates (best auto-run: 2.17 Sharpe / 1.51 Fitness).",
-      "Latest multi-factor batch reached 2.64 Sharpe, 2.28 Fitness, and 15.6% turnover (simulated backtest figures)."
-    ],
-    outcome: "Raw Fast Expressions, field names, credentials, and internal alpha IDs remain strictly private."
-  },
-  {
     id: "digital-detective",
-    flagship: false,
+    chapterTitle: "Detective",
     cat: "coursework",
     categoryLabel: "Systems Coursework",
     year: "2026",
@@ -277,22 +277,22 @@ const PROJECTS = [
   },
   {
     id: "dev-wall",
-    flagship: false,
+    chapterTitle: "Dev Wall",
     cat: "coursework",
-    categoryLabel: "Open Source",
+    categoryLabel: "Class collaboration",
     year: "2026",
     title: "Our Dev Wall",
     subtitle: "First class fork, branch & merged Pull Request contribution",
     tech: "Git · GitHub PR · JSON",
     github: "https://github.com/Anuraj070/our-dev-wall",
     live: "",
-    problem: "Practice collaborative open-source contribution workflows safely from scratch.",
+    problem: "Learn how to contribute to a shared class project without overwriting a teammate’s changes.",
     challenge: "Following exact directory conventions, valid JSON schema, and PR review etiquette.",
     bullets: [
       "Forked repository, created students/Anuraj/profile.json, and opened a clean Pull Request.",
       "Established workflow habits later applied in team hackathon PRs."
     ],
-    outcome: "First merged open-source Pull Request."
+    outcome: "My first merged pull request in a shared class repository."
   }
 ];
 
@@ -312,7 +312,7 @@ const JOURNEY = [
   },
   {
     date: "SEM 1",
-    kind: "FOUNDATIONS · OPEN SOURCE",
+    kind: "FOUNDATIONS · GIT",
     title: "Digital Detective & First Merged PR",
     context: "Completed 9 independent systems missions (IPOS, CLI, OS permissions, binary/hex, networking) alongside my first class PR on our-dev-wall.",
     contribution: "Authored mission documentation, a Python base converter, and structured student JSON PR.",
@@ -335,14 +335,14 @@ const JOURNEY = [
     kind: "HACKATHON · TEAM OF 4",
     title: "Hacktoberfest @ NST — RepoMind",
     context: "Built an AI-assisted codebase exploration tool with three teammates at Newton School of Technology, Bengaluru.",
-    contribution: "Shipped PR #2 (+292 / −40 lines, 4 files): Good-First-Issue Matchmaker with AST Isolation Score and draft patch flow.",
+    contribution: "Our team selected two of my ideas. In PR #2, I implemented dependency scoring and a draft patch workflow.",
     learned: "Cleanly separating static AST facts from LLM explanations produces far more trustworthy developer tools.",
     certId: null,
-    link: { label: "View AdiYogeeZ ↗", href: "https://github.com/Anuraj070/AdiYogeeZ" }
+    link: { label: "View merged PR #2 ↗", href: "https://github.com/adhithyapandiri-a11y/AdiYogeeZ/pull/2" }
   },
   {
     date: "NOV 21, 2026",
-    kind: "SELECTION · TOP 150 / 2,500+",
+    kind: "SELECTION · 150 FROM 2,500+",
     title: "Cashfree × Sarvam AI Buildathon",
     context: "Over 2,500 participants registered in prelims; our team of 5 was among the 150 selected for the in-person Bengaluru buildathon.",
     contribution: "Co-built and demoed a unique Voice AI relay agent integrating Sarvam Voice AI around Cashfree workflows.",
@@ -408,11 +408,6 @@ const ARCHIVE = [
   }
 ];
 
-const PENDING_RECORDS = [
-  { id: "hacktoberfest", title: "Hacktoberfest — RepoMind (PR #2)", note: "Newton School of Technology · Optional certificate image not yet attached." },
-  { id: "worldquant", title: "WorldQuant BRAIN Research", note: "Quantitative research log summary · Optional certificate image not yet attached." }
-];
-
 const HTTP_STAGES = [
   { name: "DNS", title: "1. DNS Resolution", desc: "A recursive resolver translates the hostname into an IPv4/IPv6 address so packets know where to travel.", detail: "nslookup example.github.io → IP address" },
   { name: "TCP", title: "2. TCP Handshake", desc: "Client and server synchronize sequence numbers via SYN → SYN-ACK → ACK to ensure ordered, reliable delivery.", detail: "Three-way connection setup over port 443" },
@@ -455,7 +450,7 @@ async function copyEmail() {
     const hint = document.getElementById("copyHint");
     if (hint) {
       hint.textContent = "Copied";
-      setTimeout(() => { hint.textContent = "Copy"; }, 1800);
+      setTimeout(() => { hint.textContent = "Copy email"; }, 1800);
     }
     showToast(`Copied: ${EMAIL}`);
   } catch (e) {
@@ -464,182 +459,116 @@ async function copyEmail() {
 }
 
 /* --------------------------------------------------------------------------
-   Hero Signature Visual — Harmonic Signal Study (Illustrative, Lightweight)
+   Scroll-driven project gallery
    -------------------------------------------------------------------------- */
-function initSignalCanvas() {
-  const canvas = document.getElementById("signalCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let phase = 0;
-  let running = true;
-  let rafId = 0;
+const workScenes = {
+  repomind: ["RepoMind", "REPO MIND", "RepoMind helps newcomers choose a first issue. I built a score that shows how many other files depend on the code they want to change.", "Team of four", "Our team selected two of my ideas. My merged PR added the score, risk labels and a draft patch workflow. Even a file with few callers can contain critical logic."],
+  gharsetu: ["GharSetu", "GHAR SETU", "A homeowner describes a repair, like a leaking tap. My prototype breaks the job into tasks, materials and estimated costs before they request a quote.", "Five trades", "The planner covers plumbing, electrical work, painting, waterproofing and carpentry. If the AI service is down, it estimates costs using rules and CPWD reference rates."],
+  ashavani: ["AshaVani", "ASHA VANI", "ASHA workers can dictate a field visit in Hindi, Kannada or English. The register extracts details and reads them back for confirmation.", "Audio pipeline", "I normalized quiet recordings before sending them for transcription. If one speech service fails, the register can switch to a second service."],
+  "cashfree-sarvam": ["Cashfree × Sarvam", "VOICE AI", "Our five-person team built a voice agent for payment workflows. It passes spoken requests to the agent and reads the response aloud.", "Live demo", "Selected among 150 participants from over 2,500 registrations. We focused on keeping spoken responses fast."],
+  worldquant: ["WorldQuant", "WORLDQUANT", "Which trading ideas hold up against historical data? I built a Python pipeline to backtest equity signals and compare risk, returns and trading frequency.", "Simulation results", "My pipeline logged each run so I could see why signals failed. Of 71 signals, 13 passed my filters. The best simulated Sharpe ratio was 2.17."],
+  "digital-detective": ["Digital Detective", "DETECTIVE", "I traced how a computer handles data, from individual bits to an HTTP request, across nine systems assignments.", "From CLI to browser", "My Python number converter became the interactive byte matrix in the Systems Lab."],
+  "dev-wall": ["Our Dev Wall", "DEV WALL", "Our class built a shared directory of student profiles. I added my profile as a JSON file and took it through my first merged pull request.", "Git workflow", "I forked the project, created a branch and submitted a JSON profile that followed the repository’s directory conventions."]
+};
+let gallery = [];
+const track = document.getElementById("track");
+const showroom = document.querySelector(".showroom");
+const slides = document.getElementById("slides");
+const rail = document.querySelector(".chapters");
+let scenes = [], activeScene = -1, modelIds = [];
 
-  function renderFrame() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = 520, h = 360;
-    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    const gridColor = isLight ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.045)";
-    const axisColor = isLight ? "rgba(15,23,42,0.16)" : "rgba(255,255,255,0.12)";
-    const accent = isLight ? "#0369A1" : "#7DD3FC";
-    const accentSoft = isLight ? "rgba(3,105,161,0.22)" : "rgba(125,211,252,0.24)";
-    const secondary = isLight ? "rgba(82,82,91,0.35)" : "rgba(161,161,170,0.28)";
-
-    // Precision grid
-    ctx.strokeStyle = gridColor;
-    ctx.lineWidth = 1;
-    for (let x = 40; x < w; x += 40) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    }
-    for (let y = 40; y < h; y += 40) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-    }
-
-    // Center axis
-    const cy = h / 2;
-    ctx.strokeStyle = axisColor;
-    ctx.beginPath(); ctx.moveTo(28, cy); ctx.lineTo(w - 28, cy); ctx.stroke();
-
-    // Sampled vertical stems + composite harmonic curve
-    const sampleY = (x, t) => {
-      const u = (x - 28) / (w - 56);
-      return cy
-        - Math.sin(u * Math.PI * 2.8 + t) * 58
-        - Math.sin(u * Math.PI * 5.6 - t * 0.65) * 26
-        - Math.cos(u * Math.PI * 1.4 + t * 0.3) * 18;
-    };
-
-    const envelopeY = (x, t) => {
-      const u = (x - 28) / (w - 56);
-      return cy - Math.sin(u * Math.PI * 2.1 - t * 0.45) * 44;
-    };
-
-    // Secondary reference curve
-    ctx.beginPath();
-    for (let x = 28; x <= w - 28; x += 4) {
-      const y = envelopeY(x, phase);
-      if (x === 28) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.strokeStyle = secondary;
-    ctx.lineWidth = 1.25;
-    ctx.stroke();
-
-    // Discrete stems
-    for (let x = 44; x <= w - 44; x += 22) {
-      const y = sampleY(x, phase);
-      ctx.strokeStyle = accentSoft;
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x, cy); ctx.lineTo(x, y); ctx.stroke();
-
-      ctx.fillStyle = accent;
-      ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // Primary composite curve
-    ctx.beginPath();
-    for (let x = 28; x <= w - 28; x += 3) {
-      const y = sampleY(x, phase);
-      if (x === 28) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-
-    // Axis ticks
-    ctx.fillStyle = isLight ? "rgba(82,82,91,0.55)" : "rgba(161,161,170,0.45)";
-    ctx.font = '10px "JetBrains Mono", monospace';
-    ctx.fillText("0.0", 30, cy - 8);
-    ctx.fillText("π", w / 2 - 4, h - 18);
-    ctx.fillText("2π", w - 42, h - 18);
-  }
-
-  function loop() {
-    if (!running || reduced) { renderFrame(); return; }
-    phase += 0.012;
-    renderFrame();
-    rafId = requestAnimationFrame(loop);
-  }
-
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      running = entry.isIntersecting;
-      if (running && !reduced) { cancelAnimationFrame(rafId); loop(); }
-    }).observe(canvas);
-  }
-  window.addEventListener("as-theme-change", renderFrame);
-  renderFrame();
-  if (!reduced) loop();
-}
-
-/* --------------------------------------------------------------------------
-   Render Flagship Projects & Supporting Ledger
-   -------------------------------------------------------------------------- */
-function renderProjects(filter = "all") {
-  const flagContainer = document.getElementById("flagshipsContainer");
-  const ledgerEl = document.getElementById("projectLedger");
-  const countLbl = document.getElementById("ledgerCountLabel");
-
-  const filtered = filter === "all" ? PROJECTS : PROJECTS.filter((p) => p.cat === filter);
-  const flagships = filtered.filter((p) => p.flagship);
-  const supporting = filtered.filter((p) => !p.flagship);
-
-  flagContainer.style.display = flagships.length ? "grid" : "none";
-  flagContainer.innerHTML = flagships.map((p, idx) => `
-    <article class="flagship reveal in ${idx % 2 === 1 ? "reverse" : ""}">
-      <div class="fs-visual" data-open-proj="${p.id}" role="button" tabindex="0" aria-label="Open architecture details for ${p.title}">
-        <div class="fs-visual-top">
-          <span class="meta">${p.diagramLabel}</span>
-          <span class="meta">ILLUSTRATIVE</span>
-        </div>
-        <div class="fs-diagram-wrap">${DIAGRAMS[p.diagram]}</div>
-      </div>
-
-      <div class="fs-copy">
-        <span class="fs-num">${p.num} · ${p.categoryLabel.toUpperCase()} · ${p.year}</span>
-        <h3 class="fs-title">${p.title}</h3>
-        <p class="fs-subtitle">${p.subtitle}</p>
-        <p class="fs-summary">${p.summary}</p>
-        <p class="fs-contrib">${p.contribution}</p>
-        <p class="fs-tech">${p.tech}</p>
-        <div class="fs-links">
-          <button type="button" class="fs-action primary" data-open-proj="${p.id}">Case Study →</button>
-          ${p.github ? `<a class="fs-action" href="${p.github}" target="_blank" rel="noopener">Source ↗</a>` : ""}
-          ${p.live ? `<a class="fs-action" href="${p.live}" target="_blank" rel="noopener">Live Demo ↗</a>` : ""}
-        </div>
-      </div>
-    </article>
-  `).join("");
-
-  countLbl.textContent = supporting.length
-    ? `SUPPORTING BUILDS (${supporting.length})`
-    : "NO SUPPORTING BUILDS IN THIS FILTER";
-
-  ledgerEl.innerHTML = supporting.map((p) => `
-    <button type="button" class="pl-row" data-open-proj="${p.id}">
-      <span class="pl-cat">${p.categoryLabel} · ${p.year}</span>
-      <span class="pl-title">${p.title}<span class="pl-sub">${p.subtitle}</span></span>
-      <span class="pl-stack">${p.tech}</span>
-      <span class="pl-arrow">Inspect →</span>
-    </button>
-  `).join("");
-
-  document.querySelectorAll("[data-open-proj]").forEach((el) => {
-    const open = () => openProjectDrawer(el.dataset.openProj);
-    el.addEventListener("click", open);
-    if (el.getAttribute("role") === "button") {
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
-      });
-    }
+function buildTrack() {
+  const section = (id, model, title, label) => ({
+    id, model, title, label, el:document.querySelector('[data-chapter="'+id+'"]')
   });
+  scenes = [
+    { id:"top", model:"portrait", title:"Intro", label:"ANURAJ SATAV", el:document.querySelector(".hero") },
+    ...gallery.map((p,i)=>({
+      id:i ? "project-"+p.id : "projects", model:p.id, title:p.chapterTitle,
+      label:workScenes[p.id][1], el:slides.children[i], project:true
+    })),
+    section("journey","journey","Journey","JOURNEY"),
+    section("lab","lab","Skills & Systems Lab","SYSTEMS LAB"),
+    section("certificates","archive","Archive","ARCHIVE"),
+    section("contact","contact","Contact","CONTACT")
+  ];
+  modelIds = scenes.map(s=>s.model);
+  track.innerHTML = scenes.map(s=>`<div id="${s.id}"></div>`).join("");
+  // Keep direct links to the first project working alongside #projects.
+  if (gallery.length) {
+    const anchor = document.createElement("div");
+    anchor.id = "project-" + gallery[0].id;
+    track.children[1].append(anchor);
+  }
+  rail.innerHTML = scenes.map((s,i)=>`<a href="#${s.id}" data-nav="${s.id}"><span>${String(i+1).padStart(2,"0")}</span>${s.title}</a>`).join("");
+  activeScene = -1;
+  updateGallery();
 }
+
+function goToScene(index, behavior="auto") {
+  const stop=track.children[index];
+  if(stop) window.scrollTo({top:stop.offsetTop,behavior});
+}
+
+function updateGallery() {
+  if(!scenes.length) return;
+  // All stops share a single distance. The final stop fills the viewport.
+  const last=scenes.length-1;
+  const distance=track.lastElementChild.offsetTop;
+  const progress=Math.max(0,Math.min(last,scrollY*last/Math.max(1,distance)));
+  const next=Math.round(progress);
+  const scene=scenes[next];
+  if(activeScene!==next) {
+    activeScene=next;
+    scenes.forEach(({el},i)=>{
+      el.inert=i!==next;
+      el.classList.toggle("current",i===next);
+      const link=rail.children[i];
+      link.classList.toggle("active",i===next);
+      if(i===next) link.setAttribute("aria-current","location");
+      else link.removeAttribute("aria-current");
+    });
+    document.querySelector(".work-head").hidden=!scene.project;
+    document.querySelector(".work-controls").hidden=next===0;
+    document.querySelector(".return-top").hidden=next!==last;
+    document.getElementById("position").textContent=String(next+1).padStart(2,"0")+" / "+String(scenes.length).padStart(2,"0");
+    document.getElementById("nextWork").disabled=next===last;
+    showroom.classList.toggle("inverse",next%2===1);
+    document.body.classList.toggle("reverse-palette",next%2===1);
+  }
+  document.getElementById("scrollProgress").style.transform="scaleX("+progress/last+")";
+  window.dispatchEvent(new CustomEvent("scenechange",{detail:{
+    label:scene.label,index:next,progress,ids:modelIds
+  }}));
+}
+
+function renderProjects(filter = "all") {
+  gallery = PROJECTS.filter(p => filter === "all" || p.cat === filter);
+  slides.innerHTML = gallery.map(p => {
+    const [title, , intro, heading, note] = workScenes[p.id];
+    return `<article class="work" inert>
+      <div class="work-story">
+        <span class="work-date">${p.categoryLabel} · ${p.year}</span>
+        <h3>${title}</h3>
+        <p>${intro}</p>
+        <div class="fs-links">
+          <button class="start" type="button" data-open-proj="${p.id}">Case study ↗</button>
+          ${p.github ? `<a href="${p.github}" target="_blank" rel="noopener">${p.sourceLabel || "Source"} ↗</a>` : ""}
+          ${p.live ? `<a href="${p.live}" target="_blank" rel="noopener">Demo ↗</a>` : ""}
+        </div>
+      </div>
+      <div class="work-note"><h4>${heading}</h4><p>${note}</p><small>${p.tech}</small></div>
+    </article>`;
+  }).join("");
+  buildTrack();
+}
+slides.addEventListener("click", e => {
+  const button = e.target.closest("[data-open-proj]");
+  if (button) openProjectDrawer(button.dataset.openProj);
+});
+document.getElementById("prevWork").onclick = () => goToScene(activeScene - 1);
+document.getElementById("nextWork").onclick = () => goToScene(activeScene + 1);
+window.addEventListener("resize",updateGallery);
 
 function openProjectDrawer(id) {
   const p = PROJECTS.find((x) => x.id === id);
@@ -649,20 +578,24 @@ function openProjectDrawer(id) {
   document.getElementById("drawerSub").textContent = p.subtitle;
 
   const links = [
-    p.github ? `<a class="btn btn-outline btn-sm" href="${p.github}" target="_blank" rel="noopener">GitHub Source ↗</a>` : "",
+    p.github ? `<a class="btn btn-outline btn-sm" href="${p.github}" target="_blank" rel="noopener">${p.sourceLabel || "GitHub Source"} ↗</a>` : "",
     p.live ? `<a class="btn btn-primary btn-sm" href="${p.live}" target="_blank" rel="noopener">Open Live Demo ↗</a>` : ""
   ].filter(Boolean).join("");
 
   document.getElementById("drawerBody").innerHTML = `
-    ${p.diagram ? `<div class="lab-canvas-wrap" style="padding:12px;">${DIAGRAMS[p.diagram]}</div>` : ""}
+    <div><h4>Project overview</h4><p>${workScenes[p.id][2]}</p></div>
+    ${p.diagram ? `<div class="case-diagram">${DIAGRAMS[p.diagram]}</div>` : ""}
     <div><h4>Problem</h4><p>${p.problem}</p></div>
     <div><h4>Technical Challenge</h4><p>${p.challenge}</p></div>
-    <div><h4>My Personal Contribution</h4><ul>${p.bullets.map((b) => `<li>${b}</li>`).join("")}</ul></div>
+    <div><h4>My contribution</h4><ul>${p.bullets.map((b) => `<li>${b}</li>`).join("")}</ul></div>
     <div><h4>Outcome</h4><p>${p.outcome}</p></div>
     <div><h4>Technologies</h4><p class="mono" style="font-size:0.8rem; color:var(--text);">${p.tech}</p></div>
+    ${p.preview ? `<a class="case-preview" href="./assets/${p.preview}.jpg" target="_blank" rel="noopener"><img src="./assets/${p.preview}.jpg" alt="${p.title} interface" />Enlarge product screenshot ↗</a>` : ""}
     ${links ? `<div style="display:flex; gap:10px; flex-wrap:wrap; padding-top:6px;">${links}</div>` : ""}
   `;
-  document.getElementById("drawerBackdrop").hidden = false;
+  const drawer = document.getElementById("drawerBackdrop");
+  drawer.hidden = false;
+  drawer.querySelector(".drawer-panel").scrollTop = 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -696,43 +629,161 @@ function renderJourney() {
 }
 
 function initScrollEffects() {
-  const progressBar = document.getElementById("scrollProgress");
-  const header = document.getElementById("siteHeader");
-  const timelineWrap = document.getElementById("timelineWrap");
-  const timelineProg = document.getElementById("timelineProgress");
-  const timelineItems = document.querySelectorAll(".et-item");
+  let ticking=false;
+  window.addEventListener("scroll",()=>{
+    if(ticking) return;
+    ticking=true;
+    requestAnimationFrame(()=>{ ticking=false; updateGallery(); });
+  },{passive:true});
+  const journey=document.querySelector("#journeyPanel .chapter-content");
+  function updateJourney() {
+    const wrap=document.getElementById("timelineWrap").getBoundingClientRect();
+    const pct=Math.max(0,Math.min(1,(innerHeight*.55-wrap.top)/Math.max(1,wrap.height-120)));
+    document.getElementById("timelineProgress").style.transform="scaleY("+pct+")";
+    journey.querySelectorAll(".et-item").forEach(item=>{
+      item.classList.toggle("is-active",item.getBoundingClientRect().top<innerHeight*.62);
+    });
+  }
+  journey.addEventListener("scroll",updateJourney,{passive:true});
+  showroom.addEventListener("click",e=>{
+    const button=e.target.closest("[data-panel],[data-record]");
+    if(!button) return;
+    if(button.dataset.record) return openLightboxById(button.dataset.record);
+    const panel=document.getElementById(button.dataset.panel+"Panel");
+    panel.hidden=false;
+    const content=panel.querySelector(".chapter-content");
+    content.scrollTop=button.hasAttribute("data-end") ? content.scrollHeight : 0;
+    if(button.dataset.tool) {
+      const tab=panel.querySelector('[data-lab="'+button.dataset.tool+'"]');
+      tab.click();
+      content.scrollTop=Math.max(0,tab.getBoundingClientRect().top-92);
+    }
+    updateJourney();
+  });
+  document.querySelectorAll(".chapter-panel").forEach(panel=>{
+    panel.addEventListener("click",e=>{
+      if(e.target===panel || e.target.closest("[data-close-panel]")) panel.hidden=true;
+    });
+  });
 
-  let ticking = false;
-  function update() {
-    ticking = false;
-    const y = window.scrollY;
-    header.classList.toggle("scrolled", y > 12);
-
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    progressBar.style.transform = `scaleX(${Math.min(1, y / maxScroll).toFixed(4)})`;
-
-    if (timelineWrap && timelineProg) {
-      const rect = timelineWrap.getBoundingClientRect();
-      const total = Math.max(1, rect.height - 120);
-      const progressed = Math.min(1, Math.max(0, (window.innerHeight * 0.52 - rect.top) / total));
-      timelineProg.style.transform = `scaleY(${progressed.toFixed(4)})`;
-
-      timelineItems.forEach((item) => {
-        const ir = item.getBoundingClientRect();
-        item.classList.toggle("is-active", ir.top < window.innerHeight * 0.62);
-      });
+  // Keep the scroll position and focus when opening a record over a panel.
+  const layers=[...document.querySelectorAll(".backdrop")];
+  const previous=new Map();
+  let topLayer=null;
+  function focusLayer(){
+    const active=layers.filter(layer=>!layer.hidden).at(-1);
+    const main=document.getElementById("main");
+    main.inert=Boolean(active);
+    document.getElementById("siteHeader").inert=Boolean(active);
+    layers.forEach(layer=>layer.inert=layer!==active);
+    if(active===topLayer) return;
+    const old=topLayer;
+    topLayer=active;
+    if(old && old.hidden && previous.has(old)){
+      previous.get(old).focus({preventScroll:true});
+      previous.delete(old);
+    }
+    if(active && !active.contains(document.activeElement)){
+      previous.set(active,document.activeElement);
+      active.querySelector("button,input")?.focus({preventScroll:true});
     }
   }
-
-  window.addEventListener("scroll", () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(update); }
-  }, { passive: true });
-  update();
+  const observer=new MutationObserver(focusLayer);
+  layers.forEach(layer=>observer.observe(layer,{attributes:true,attributeFilter:["hidden"]}));
+  updateGallery();
 }
 
 /* --------------------------------------------------------------------------
-   Systems & Research Lab (3 Interactive Instruments)
+   Skills & Systems Lab
    -------------------------------------------------------------------------- */
+const skills = [
+  {
+    name:"Languages", part:"Processor", project:"worldquant",
+    detail:"I’m strongest in Python and SQL (MySQL). I’m a beginner in HTML, CSS and JavaScript.",
+    example:"I used Python to generate equity signals and compare simulation results on WorldQuant BRAIN."
+  },
+  {
+    name:"Libraries", part:"Memory", title:"Physics coursework",
+    detail:"NumPy for numerical work and Matplotlib for plotting.",
+    example:"In physics class, I worked with arrays in NumPy and plotted the results with Matplotlib."
+  },
+  {
+    name:"Practices", part:"Expansion slots", project:"repomind",
+    detail:"Git forks, branches and pull requests, debugging, and building and testing alphas for quantitative research.",
+    example:"In pull request #2, I added an isolation score to help contributors find safer files to edit."
+  },
+  {
+    name:"Tools", part:"I/O ports", project:"dev-wall",
+    detail:"Git, GitHub, VS Code, Google Antigravity, Codex, Claude Code and the Bash terminal on macOS and Linux.",
+    example:"I forked our class repository on GitHub, added my profile on a branch and got my first pull request merged."
+  },
+  {
+    name:"Foundations", part:"Chipset", project:"digital-detective",
+    detail:"Tokenizers and embeddings, binary and hexadecimal number systems, networking basics, macOS processes and permissions.",
+    example:"I wrote a Python number converter and traced how DNS and HTTP work when a browser loads a page."
+  }
+];
+
+function initSkills() {
+  const list=document.getElementById("skillList");
+  const caseButton=document.getElementById("skillCase");
+  const tooltip=document.getElementById("boardTip");
+  const part=document.getElementById("skillPart");
+  let selected=-1, pinned=-1;
+  function select(index) {
+    part.classList.toggle("pinned",index===pinned);
+    if(index===selected)return;
+    selected=index;
+    const skill=skills[index];
+    Array.from(list.children).forEach((button,i)=>{
+      button.setAttribute("aria-pressed",String(i===index));
+    });
+    document.getElementById("skillDetail").textContent=skill.detail;
+    part.textContent=skill.part;
+    document.getElementById("skillProject").textContent=skill.title || workScenes[skill.project][0];
+    document.getElementById("skillExample").textContent=skill.example;
+    caseButton.hidden=!skill.project;
+    window.dispatchEvent(new CustomEvent("skillchange",{detail:index}));
+  }
+  function pin(index) {
+    pinned=pinned===index?-1:index;
+    select(index);
+    window.dispatchEvent(new CustomEvent("skillpin",{detail:{index,pinned:pinned===index}}));
+  }
+  document.getElementById("studio").addEventListener("boardcomponent",({detail})=>{
+    const {index,commit,x,y}=detail;
+    tooltip.hidden=index<0 || commit;
+    if(index<0){
+      if(pinned>=0)select(pinned);
+      return;
+    }
+    if(commit){
+      pin(index);
+      return;
+    }
+    select(index);
+    const skill=skills[index];
+    tooltip.textContent=skill.part+" · "+skill.name+(index===pinned?" · Unpin":" · Click to pin");
+    tooltip.style.left=Math.max(8,Math.min(x+16,innerWidth-tooltip.offsetWidth-8))+"px";
+    tooltip.style.top=Math.max(8,y-44)+"px";
+  });
+  skills.forEach((skill,i)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.setAttribute("aria-controls","skillDetail skillProject skillExample");
+    button.innerHTML='<span>0'+(i+1)+'</span>'+skill.name;
+    button.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")select(i);});
+    button.addEventListener("focus",()=>select(i));
+    button.addEventListener("click",()=>pin(i));
+    list.append(button);
+  });
+  list.addEventListener("pointerleave",()=>{
+    if(pinned>=0 && !list.contains(document.activeElement))select(pinned);
+  });
+  caseButton.addEventListener("click",()=>openProjectDrawer(skills[selected].project));
+  select(0);
+}
+
 function initLab() {
   const tabs = document.querySelectorAll(".lab-tab");
   const panes = document.querySelectorAll(".lab-pane");
@@ -906,49 +957,6 @@ function renderArchive(filter = "all") {
   });
 }
 
-function renderPendingArchive() {
-  const wrap = document.getElementById("pendingArchive");
-  wrap.innerHTML = PENDING_RECORDS.map((r) => `
-    <div class="pending-row">
-      <div>
-        <strong>${r.title}</strong>
-        <span>${r.note}</span>
-      </div>
-      <label class="pending-upload">
-        Preview local file
-        <input type="file" accept="image/*" data-pending-id="${r.id}" />
-      </label>
-    </div>
-  `).join("");
-
-  wrap.querySelectorAll("[data-pending-id]").forEach((inp) => {
-    inp.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      const rec = PENDING_RECORDS.find((x) => x.id === inp.dataset.pendingId);
-      const existing = ARCHIVE.find((x) => x.id === rec.id);
-      if (existing) {
-        existing.thumb = url;
-        existing.full = url;
-      } else {
-        ARCHIVE.push({
-          id: rec.id,
-          cat: "hackathon",
-          categoryLabel: "Local Preview",
-          title: rec.title,
-          issuer: "Loaded locally in this browser session (not uploaded).",
-          thumb: url,
-          full: url,
-          pdf: ""
-        });
-      }
-      renderArchive("all");
-      showToast("Preview loaded locally");
-    });
-  });
-}
-
 function renderLightbox(idx) {
   activeLightboxIdx = (idx + ARCHIVE.length) % ARCHIVE.length;
   const item = ARCHIVE[activeLightboxIdx];
@@ -972,9 +980,9 @@ function openLightboxById(id) {
    Command Palette
    -------------------------------------------------------------------------- */
 const CMD_LIST = [
-  { label: "Selected Projects & Ledger", hint: "#projects", run: () => { location.hash = "#projects"; } },
+  { label: "Selected Projects", hint: "#projects", run: () => { location.hash = "#projects"; } },
   { label: "Engineering Journey", hint: "#journey", run: () => { location.hash = "#journey"; } },
-  { label: "Systems & Research Lab", hint: "#lab", run: () => { location.hash = "#lab"; } },
+  { label: "Skills & Systems Lab", hint: "#lab", run: () => { location.hash = "#lab"; } },
   { label: "Certificates & Evidence Archive", hint: "#certificates", run: () => { location.hash = "#certificates"; } },
   { label: "View A4 Resume", hint: "resume.html", run: () => window.open("./resume.html", "_blank", "noopener") },
   { label: "Copy Email Address", hint: EMAIL, run: copyEmail },
@@ -1022,17 +1030,22 @@ document.addEventListener("DOMContentLoaded", () => {
   renderProjects("all");
   renderJourney();
   renderArchive("all");
-  renderPendingArchive();
+
+  initSkills();
   initLab();
-  initSignalCanvas();
+
   initScrollEffects();
 
   // Project filters
+  document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", String(b.classList.contains("active"))));
   document.querySelectorAll("[data-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
+      document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
       renderProjects(btn.dataset.filter);
+      goToScene(1, "instant");
+      updateGallery();
     });
   });
 
@@ -1060,6 +1073,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Command palette
   const openCmd = () => {
+    if(document.querySelector(".backdrop:not([hidden])")) return;
     const bd = document.getElementById("cmdBackdrop");
     const inp = document.getElementById("cmdInput");
     bd.hidden = false;
@@ -1075,6 +1089,10 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       openCmd();
     } else if (e.key === "Escape") {
+      if(!document.querySelector(".backdrop:not(.chapter-panel):not([hidden])")) {
+        const panel=document.querySelector(".chapter-panel:not([hidden])");
+        if(panel) panel.hidden=true;
+      }
       closeAllOverlays();
       const drawer = document.getElementById("mobileDrawer");
       if (!drawer.hidden) {
@@ -1102,27 +1120,4 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Scrollspy & reveal
-  if ("IntersectionObserver" in window) {
-    const spy = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          document.querySelectorAll("[data-nav]").forEach((l) => l.classList.toggle("active", l.dataset.nav === entry.target.id));
-        }
-      });
-    }, { rootMargin: "-35% 0px -55% 0px" });
-    document.querySelectorAll("main section[id]").forEach((s) => spy.observe(s));
-
-    const rev = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in");
-          rev.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08 });
-    document.querySelectorAll(".reveal").forEach((el) => rev.observe(el));
-  } else {
-    document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
-  }
 });

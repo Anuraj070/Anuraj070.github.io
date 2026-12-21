@@ -1,0 +1,785 @@
+// One spatially ordered point set per model. The same index follows a
+// continuous path through every shape, including the portrait.
+function createSculptures() {
+  const cache = new Map();
+  const chartHeights=[56,104,76,162,126,196,248];
+  const count = 144000;
+  // Position, luminance, material and independently moving part.
+  const stride = 6;
+  function spread(x) {
+    x = (x | x << 8) & 0x00ff00ff;
+    x = (x | x << 4) & 0x0f0f0f0f;
+    x = (x | x << 2) & 0x33333333;
+    return (x | x << 1) & 0x55555555;
+  }
+  // The original smiling portrait uses the same spatial order as the gallery.
+  function portrait() {
+    const bytes=Uint8Array.from(atob(portraitVertices),c=>c.charCodeAt(0));
+    const view=new DataView(bytes.buffer);
+    if(bytes.length!==count*6) throw new Error("Unexpected portrait vertex count");
+    const points=new Float32Array(count*stride);
+    for(let i=0;i<count;i++){
+      const offset=i*6;
+      const k=i*stride;
+      points[k]=view.getInt16(offset,true)/64;
+      points[k+1]=view.getInt16(offset+2,true)/64;
+      points[k+2]=view.getInt8(offset+4);
+      points[k+3]=view.getUint8(offset+5)/255;
+    }
+    return points;
+  }
+  function build(id) {
+    if(id==="portrait") return portrait();
+    const chalk = 1, steel = .65, dark = .025, orange = 2;
+    const candidates = [];
+    let area = 0, seed = 71;
+    const random = () => ((seed = Math.imul(seed,1664525)+1013904223 >>> 0) / 4294967296);
+    let component=0, partId=0;
+    function surface(weight, sample) {
+      area += weight;
+      candidates.push({end:area, sample, component, partId});
+    }
+
+    // A small depth buffer rejects surfaces inside neighbouring parts.
+    const depth = new Float32Array(1024*1024).fill(Infinity);
+    const points = new Float32Array(depth.length * stride);
+    const cells = [];
+    function point(x,y,z,material,shade) {
+      const u = Math.floor(2*(256+x*.945+z*.327));
+      const v = Math.floor(2*(405+y+.083*x-.24*z));
+      const key = u+v*1024;
+      const d = z*.945-x*.327+y*.255;
+      if (d>=depth[key]) return;
+      if (depth[key]===Infinity) cells.push(key);
+      depth[key]=d;
+      const i=key*stride;
+      points[i]=x; points[i+1]=y; points[i+2]=z;
+      points[i+3]=shade*(material===orange?1:material);
+      points[i+5]=component ? component-1 : partId;
+      points[i+4]=component || (material===orange?1:0);
+    }
+    const unit=()=>random()-.5;
+    function box(x,y,z,w,h,d,color=chalk) {
+      surface(w*h,()=>point(x+w*unit(),y+h*unit(),z-d/2,color,.91));
+      surface(w*d*.31,()=>point(x+w*unit(),y-h/2,z+d*unit(),color,1.12));
+      surface(h*d*.38,()=>point(x+w/2,y+h*unit(),z+d*unit(),color,.42));
+    }
+    function ball(x,y,z,r,color) {
+      surface(4*r*r,()=>{
+        const a=random()*Math.PI*2, v=unit()*2, l=Math.sqrt(1-v*v);
+        const u=l*Math.cos(a), w=l*Math.sin(a);
+        point(x+u*r,y+v*r,z+w*r,color,.29+.84*Math.max(0,-.48*u-.61*v-.63*w));
+      });
+    }
+    function rod(a,b,width,color=chalk) {
+      const [dx,dy,dz]=b.map((v,i)=>v-a[i]);
+      const length=Math.hypot(dx,dy,dz);
+      const n=Math.hypot(dx,dy);
+      surface(width*length*1.5,()=>{
+        const t=random(), angle=Math.PI*2*random();
+        const u=Math.cos(angle)*width*.5, v=Math.sin(angle)*width*.5;
+        point(a[0]+t*dx-dy*u/n-dx*dz*v/(n*length),
+          a[1]+t*dy+dx*u/n-dy*dz*v/(n*length),
+          a[2]+t*dz+v*n/length,color,.7-.33*Math.sin(angle));
+      });
+      ball(...a,width/2,color); ball(...b,width/2,color);
+    }
+    function ring(x,y,z,r,width,color) {
+      surface(2*Math.PI*r*width,()=>{
+        const a=random()*Math.PI*2, b=random()*Math.PI*2;
+        const R=r+width*.5*Math.cos(b);
+        point(x+R*Math.cos(a),y+R*Math.sin(a),z+width*.5*Math.sin(b),color,.68-.35*Math.sin(b));
+      });
+    }
+    // Revolve a profile of [height, radius] pairs around the vertical axis.
+    function turned(profile,color) {
+      for(let i=1;i<profile.length;i++){
+        const [y,r]=profile[i-1], [Y,R]=profile[i];
+        const slope=Math.atan2(R-r,Y-y);
+        surface(Math.PI*(r+R)*Math.hypot(R-r,Y-y)*.55,()=>{
+          const a=random()*Math.PI*2, t=random(), radius=r+(R-r)*t;
+          const diffuse=Math.cos(a+.65)*Math.cos(slope)+Math.sin(slope)*.6;
+          const specular=Math.pow(Math.max(0,Math.cos(a+.53)),22);
+          point(radius*Math.sin(a),y+(Y-y)*t,-radius*Math.cos(a),color,
+            .25+.51*Math.max(0,diffuse)+.48*specular);
+        });
+      }
+    }
+    function stud(x,y,z,r=4) {
+      ball(x,y,z,r,dark);
+      ball(x,y,z-r*.55,r*.57,steel);
+    }
+    function stand() {
+      turned([[-2,76],[-10,76],[-18,68],[-23,36],[-29,26],[-29,0]],steel);
+      turned([[-11,77],[-14,76]],orange);
+      turned([[-27,26],[-37,22],[-46,13],[-87,13],[-96,22]],chalk);
+      for(let i=0;i<3;i++)turned([[-48-i*5,15],[-50-i*5,15]],dark);
+    }
+    function star(cx,cy,z,r,color) {
+      const corners=Array.from({length:10},(_,i)=>{
+        const a=i*Math.PI/5, size=i%2?r*.46:r;
+        return [cx+size*Math.sin(a),cy-size*Math.cos(a),z];
+      });
+      corners.forEach((a,i)=>rod(a,corners[(i+1)%10],4,color));
+    }
+    switch(id) {
+      case "repomind": {
+        const core=[0,-149,0];
+        for (let i=0;i<7;i++){
+          partId=i+1;
+          const angle=i*2*Math.PI/7;
+          const end=[134*Math.sin(angle),-149-123*Math.cos(angle),60*Math.sin(2*angle)];
+          const edge = end.map((v,j)=>core[j]+(v-core[j])*.39);
+          const tip = end.map((v,j)=>core[j]+(v-core[j])*.91);
+          rod(edge,tip,7,i===2?orange:steel);
+          ball(...end,22,i===2?orange:chalk);
+        }
+        // Socket rings, satellite branches and the central routing hub.
+        for(let i=0;i<7;i++){
+          partId=i+1;
+          const q=i*Math.PI*2/7;
+          const x=134*Math.sin(q), y=-149-123*Math.cos(q), z=60*Math.sin(2*q);
+          ring(x,y,z,27,2,steel);
+          const tip=[x+32*Math.cos(q),y+31*Math.sin(q),z-18];
+          rod([x,y,z],tip,3,steel);
+          ball(...tip,7,i%2?orange:chalk);
+        }
+        partId=8;
+        ball(...core,56,orange);
+        ring(0,-149,0,62,3,chalk);
+        ring(0,-149,-55,22,5,dark);
+        ball(0,-149,-55,14,chalk);
+        break;
+      }
+      case "gharsetu":
+        box(0,-10,0,300,18,216,steel);
+        box(0,-98,0,222,164,156);
+        box(70,-218,25,32,94,38,dark);
+        // Two pitched tile planes and a solid front gable.
+        surface(15800,()=>{
+          const x=unit()*268,y=-284+Math.abs(x)*.84;
+          point(x,y+(-170-y)*random(),-93,orange,.72);
+        });
+        surface(24500,()=>{
+          const x=unit()*268,z=unit()*188;
+          const seam=Math.abs(x)%13<1.4 || (z+100)%24<1.5;
+          point(x,-284+Math.abs(x)*.84,z,orange,seam ? .29 : 1);
+        });
+        partId=1;
+        box(0,-68,-82,52,100,10,dark);
+        ball(15,-68,-91,4,orange);
+        partId=2;
+        for(const x of [-70,70]){
+          box(x,-102,-84,49,55,10,dark);
+          box(x,-102,-91,4,55,4);
+          box(x,-102,-91,49,4,4);
+        }
+        partId=0;
+        box(0,-24,-95,78,10,26);
+        box(0,-17,-109,96,6,33);
+        box(70,-269,25,45,12,49,steel);
+        for(const sign of [-1,1]){
+          rod([0,-284,-96],[sign*136,-171,-96],7,chalk);
+          const x=sign*70;
+          box(x,-70,-90,60,6,18,steel);
+          box(x,-133,-88,58,5,14,orange);
+          for(const side of [-1,1])box(x+side*26,-102,-87,4,60,11,steel);
+          box(sign*29,-68,-87,5,105,12,steel);
+        }
+        box(0,-123,-89,65,7,15,steel);
+        partId=1;
+        box(0,-92,-89,34,30,6,steel);
+        partId=0;
+        ring(0,-207,-96,20,5,chalk);
+        ball(0,-207,-95,17,dark);
+        for(let i=0;i<7;i++)box(111,-49-i*15,0,3,2,151,dark);
+        break;
+      case "ashavani":
+        stand();
+        rod([-85,-196,0],[-85,-98,0],12,steel);
+        rod([85,-196,0],[85,-98,0],12,steel);
+        rod([-85,-98,0],[85,-98,0],12,steel);
+        rod([0,-257,0],[0,-172,0],111,chalk);
+        for(let i=0;i<9;i++){
+          const y=-269+i*14;
+          for(const sign of [-1,1]) {
+            rod([sign*7,y,-56],[sign*37,y,-43],6,dark);
+            rod([sign*37,y,-43],[sign*51,y,-23],6,dark);
+          }
+        }
+        for(const sign of [-1,1]) {
+          rod([sign*54,-193,0],[sign*85,-193,0],18,steel);
+          ball(sign*85,-193,0,12,orange);
+          stud(sign*85,-193,-11,6);
+        }
+        rod([0,-266,-56],[0,-148,-54],6,steel);
+        ring(0,-140,-51,9,4,orange);
+        for(const side of [-1,1]) for(let i=0;i<4;i++){
+          partId=i+1;
+          const x=side*(111+i*16), h=15+33*Math.abs(Math.sin(i+.5));
+          rod([x,-185-h,0],[x,-185+h,0],7,orange);
+        }
+        break;
+      case "cashfree-sarvam":
+        box(0,-76,0,156,124,110);
+        box(0,-75,-59,100,64,8,dark);
+        for(let i=0;i<5;i++){
+          partId=i+1;
+          box(i*16-32,-75,-66,7,12+32*Math.abs(Math.sin(i+.7)),6,orange);
+        }
+        partId=0;
+        box(0,-146,0,60,32,54,steel);
+        box(0,-210,0,212,116,125);
+        box(0,-209,-65,172,80,10,dark);
+        partId=6;
+        rod([0,-268,0],[0,-304,0],7,steel); ball(0,-310,0,13,orange);
+        for(const side of [-1,1]) {
+          partId=0;
+          box(side*117,-207,0,22,66,66,orange);
+          rod([side*94,-108,0],[side*123,-57,0],28,steel);
+          ball(side*126,-49,0,22,chalk);
+          box(side*45,-13,-12,60,24,112,dark);
+        }
+        for(const side of [-1,1]) {
+          partId=7;
+          ball(side*44,-209,-77,17,orange);
+          ring(side*44,-209,-77,23,3,steel);
+          ball(side*44-4,-214,-92,5,chalk);
+          partId=0;
+          ball(side*87,-107,-6,19,orange);
+          for(const y of [-258,-162]) stud(side*97,y,-63);
+          for(let i=0;i<4;i++)box(side*63,-90+i*10,-56,15,4,4,dark);
+          box(side*45,-20,-69,48,6,5,orange);
+        }
+        rod([-12,-183,-73],[12,-183,-73],3,chalk);
+        for(let i=0;i<3;i++) box(0,-141+i*6,0,67,3,59,dark);
+        break;
+      case "worldquant": {
+        const heights=chartHeights;
+        box(0,-7,0,336,14,128,.28);
+        heights.forEach((h,i)=>{
+          partId=i+1;
+          const x=i*46-138;
+          box(x,-14-h/2,0,32,h,62,i===6?orange:chalk);
+          box(x,-14-h,0,36,5,65,steel);
+          for(let k=20;k<h-4;k+=20)box(x,-14-k,-32,31,2,3,steel);
+          box(x-11,-14-h/2,-32,2,h,3,steel);
+          box(x,-9,-65,25,4,4,orange);
+          partId=i+8;
+          const pt=[x,-55-h,-52];
+          ball(...pt,8,orange);
+          ring(...pt,12,2,steel);
+          partId=i+14;
+          if(i) rod([x-46,-55-heights[i-1],-52],pt,5,orange);
+        });
+        break;
+      }
+      case "digital-detective":
+        box(-16,-157,48,190,242,10,steel);
+        box(-24,-165,39,190,242,8,chalk);
+        box(-30,-172,30,190,242,18);
+        box(-70,-275,18,70,8,6,orange);
+        for(let i=0;i<6;i++) box(7+i*8,-275,18,3,12,6,dark);
+        for(let i=0;i<9;i++){
+          partId=i+2;
+          box(-43,-255+i*21,18,i%3?117:78,8,5,dark);
+        }
+        partId=1;
+        rod([44,-105,-50],[137,-13,-50],27,orange);
+        ring(-8,-160,-56,84,20,dark);
+        ring(-8,-160,-66,78,5,orange);
+        ring(-8,-160,-69,93,4,steel);
+        for(let i=0;i<6;i++) {
+          const x=74+i*10,y=-76+i*10;
+          rod([x-9,y+9,-60],[x+9,y-9,-60],4,dark);
+        }
+        rod([44,-105,-50],[65,-84,-50],33,steel);
+        break;
+      case "dev-wall":
+        for(let j=0;j<5;j++) for(let i=0;i<3;i++){
+          partId=i+1;
+          const x=102*(i-1)+(j%2?24:-24),y=-27-j*53;
+          box(x,y,0,97,48,70,j===2&&i===1?orange:chalk);
+          box(x,y+21,-36,94,3,3,dark);
+          if(j!==2) {
+            stud(x-37,y-9,-36);
+            stud(x+37,y-9,-36);
+            box(x,y+3,-36,48,4,4,dark);
+            box(x-9,y+11,-36,30,3,4,dark);
+          }
+        }
+        for(const side of [-1,1]){
+          partId=4;
+          rod([side*66,-158,-48],[side*94,-133,-48],11,dark);
+          rod([side*94,-133,-48],[side*66,-108,-48],11,dark);
+        }
+        rod([-11,-87,-48],[18,-179,-48],12,dark);
+        break;
+      case "journey":
+        stand();
+        partId=1;
+        for(const side of [-1,1])ring(side*86,-204,10,45,14,orange);
+        turned([[-82,20],[-101,28],[-118,52],[-146,78],[-176,92],
+                [-221,98],[-257,99],[-263,104]],chalk);
+        turned([[-255,103],[-262,108],[-268,104],[-268,88],[-251,86]],orange);
+        turned([[-250,87],[-250,0]],dark);
+        turned([[-113,49],[-120,59]],orange);
+        partId=2;
+        ring(0,-199,-96,37,6,orange);
+        star(0,-199,-100,26,dark);
+        break;
+      case "lab": {
+        // Material IDs 2–6 map to skills in display order. Tag the surfaces
+        // before sampling so the labels survive depth testing and sorting.
+        box(0,-149,0,270,306,7,.13);
+        for(const x of [-125,125]) {
+          box(x,-149,-4,1.4,298,1,steel);
+          for(const y of [-290,-146,-7])ring(x,y,-6,4,2.6,chalk);
+        }
+        for(const y of [-297,-2])box(0,y,-4,254,1.4,1,steel);
+        // Copper traces fan out from the processor and chipset.
+        for(let i=0;i<9;i++){
+          const x=-62+i*7;
+          rod([x,-167,-5],[x,-146+i*2,-5],1.4,steel);
+          rod([x,-146+i*2,-5],[x+48,-98+i*2,-5],1.4,steel);
+          rod([x+48,-98+i*2,-5],[x+48,-26,-5],1.4,steel);
+          rod([12,-245+i*8,-5],[53,-268+i*8,-5],1.6,steel);
+          rod([-98,-275+i*14,-5],[-60,-263+i*14,-5],1.3,chalk);
+        }
+        // Power delivery, headers and cylindrical capacitors.
+        for(let i=0;i<9;i++){
+          box(-66+i*12,-279,-12,9,15,14,steel);
+          box(-66+i*12,-280,-20,6,10,2,chalk);
+          ball(-68+i*12,-263,-10,3.8,chalk);
+          box(-77,-246+i*13,-11,13,9,13,.45);
+          ball(-90,-245+i*13,-12,4,steel);
+        }
+        for(let i=0;i<15;i++){
+          box(-106+i*12,-16,-8,8,10,7,.38);
+          box(-106+i*12,-16,-13,3,6,4,chalk);
+        }
+        for(let j=0;j<3;j++)box(102,-112+j*24,-13,31,17,18,steel);
+        component=2; // CPU package, socket and retaining arm
+        box(-20,-209,-10,96,96,10,.52);
+        box(-20,-209,-17,85,85,6,.12);
+        box(-20,-209,-24,67,67,10,chalk);
+        box(-20,-209,-30,53,53,3,.64);
+        rod([24,-252,-23],[24,-159,-23],3.5,chalk);
+        for(let i=0;i<15;i++)for(const side of [-1,1]){
+          box(-55+i*5,-209+side*37,-21,2,5,3,chalk);
+          box(-20+side*37,-244+i*5,-21,5,2,3,chalk);
+        }
+        component=3; // Memory modules
+        for(let i=0;i<4;i++){
+          const x=52+i*17;
+          box(x,-217,-15,12,134,20,i%2?.5:chalk);
+          box(x,-217,-26,5,124,3,.18);
+          for(const y of [-283,-151])box(x,y,-23,13,9,11,chalk);
+          for(let j=0;j<8;j++)box(x,-271+15*j,-28,3,9,2,steel);
+        }
+        component=4; // PCI Express slots
+        for(let j=0;j<4;j++){
+          const y=-128+j*26, width=j===1?79:141;
+          const x=-99+width/2;
+          box(x,y,-12,width,13,14,chalk);
+          box(x,y,-20,width-7,6,2,dark);
+          for(let i=0;i<width-12;i+=5)box(-93+i,y,-22,1.4,4,2,steel);
+          box(x+width/2,y,-20,9,15,6,steel);
+        }
+        component=5; // Rear I/O bank
+        for(let i=0;i<5;i++){
+          const y=-269+i*37;
+          box(-119,y,-19,33,29,32,chalk);
+          for(const dy of [-6,6]){
+            box(-119,y+dy,-36,23,9,3,dark);
+            box(-119,y+dy,-38,16,2,2,steel);
+          }
+        }
+        component=6; // Chipset with a finned heatsink and coin cell
+        box(80,-51,-12,63,62,12,.4);
+        for(let j=0;j<8;j++)box(55+7*j,-51,-23,4,54,14,chalk);
+        ball(62,-112,-9,16,steel);
+        ring(62,-112,-17,16,3,chalk);
+        component=0;
+        break;
+      }
+      case "archive":
+        box(0,-115,48,296,204,9,orange);
+        box(-85,-232,48,126,38,9,orange);
+        for(let i=0;i<3;i++){
+          partId=i+1;
+          box(0,-117+i*13,30-i*30,267,180,10);
+        }
+        partId=0;
+        box(0,-84,-63,296,160,13,orange);
+        box(0,-100,-75,105,40,5);
+        box(0,-106,-80,71,5,3,dark);
+        box(-11,-94,-80,49,4,3,steel);
+        for(const side of [-1,1]){
+          stud(side*132,-146,-71);
+          stud(side*132,-21,-71);
+        }
+        for(let i=0;i<3;i++) {
+          partId=i+4;
+          box(i*84-84,-209+i*18,29-i*30,69,26,12,i===1?orange:steel);
+          box(i*84-84,-209+i*18,21-i*30,41,4,4,dark);
+        }
+        partId=0;
+        for(let i=0;i<22;i++) box(i*12-127,-18,-71,6,2,4,dark);
+        break;
+      case "contact":
+        partId=1;
+        box(0,-123,0,306,190,30);
+        for(const side of [-1,1]){
+          rod([side*144,-210,-22],[0,-102,-22],6,dark);
+          rod([side*144,-36,-22],[side*48,-130,-22],4,steel);
+        }
+        for(let i=0;i<23;i++)for(const y of [-208,-38])
+          box(i*12-132,y,-18,8,4,5,i%2?steel:orange);
+        for(let i=0;i<13;i++)for(const x of [-144,144])
+          box(x,-195+i*12,-18,4,8,5,i%2?steel:orange);
+        partId=2;
+        ball(0,-102,-38,29,orange);
+        ring(0,-102,-55,25,4,steel);
+        star(0,-102,-66,16,chalk);
+    }
+    // Stratified sampling keeps thin wires and narrow details represented.
+    let previous=0;
+    for(const part of candidates) {
+      component=part.component;
+      partId=part.partId;
+      const samples=Math.ceil((part.end-previous)*850000/area);
+      for(let i=0;i<samples;i++) part.sample();
+      previous=part.end;
+    }
+    // Reject stray samples seen through tiny holes between nearer surfaces.
+    // Otherwise these show up as ghost edges when the camera turns.
+    let kept=0;
+    for(const k of cells) {
+      const limit=depth[k]-5;
+      const nearer=(depth[k-1]<limit)+(depth[k+1]<limit)
+        +(depth[k-1024]<limit)+(depth[k+1024]<limit);
+      if(nearer<2) cells[kept++]=k;
+    }
+    cells.length=kept;
+    const codes=new Uint32Array(depth.length);
+    for(const key of cells) codes[key]=spread(key&1023) | (spread(key>>10)<<1);
+    cells.sort((a,b)=>codes[a]-codes[b]);
+    const result=new Float32Array(count*stride);
+    for(let i=0;i<count;i++) {
+      const k=cells[Math.floor((i+random())*cells.length/count)]*stride;
+      const j=i*stride;
+      for(let axis=0;axis<3;axis++) result[j+axis]=points[k+axis]+unit()*.82;
+      result[j+3]=points[k+3]*(.55+.58*random());
+      result[j+4]=points[k+4];
+      result[j+5]=points[k+5];
+    }
+    return result;
+  }
+  function get(id) {
+    if(!cache.has(id)) cache.set(id,build(id));
+    return cache.get(id);
+  }
+  return {get,count,stride,cache,chartHeights};
+}
+const sculpture=createSculptures();
+
+// Draw each persistent particle once per frame. A seeded curved path gives
+// the same position in either scroll direction, including mid-transition.
+function makeCloud() {
+  const {get,count,stride}=sculpture;
+  const bitmap=document.createElement("canvas");
+  const size=bitmap.width=bitmap.height=640;
+  const ctx=bitmap.getContext("2d");
+  const pixels=ctx.createImageData(size,size);
+  const rgba=pixels.data;
+  const wave=new Float32Array(2048);
+  for(let i=0;i<wave.length;i++) wave[i]=Math.sin(i*Math.PI/1024);
+  // Bilinear splats spread light over neighbours for subpixel motion.
+  function splat(p,r,g,b,alpha) {
+    if(alpha<=0) return;
+    if(alpha>rgba[p+3]*.35) {
+      rgba[p]=r;
+      rgba[p+1]=g;
+      rgba[p+2]=b;
+    }
+    rgba[p+3]+=alpha;
+  }
+  const highlights=new Float32Array([1,0,0,0,0]);
+  let selected=0;
+  window.addEventListener("skillchange",event=>{selected=event.detail;});
+  const smooth=t=>t*t*(3-2*t);
+  // Track local grain displacement separately from the camera. A moving cursor
+  // pushes particles outwards and drags them slightly before they spring back.
+  const pushX=new Float32Array(count), pushY=new Float32Array(count);
+  // Sample the same projection used for drawing, before cursor scatter.
+  // This keeps small contacts selectable even when grains move apart.
+  const contacts=new Uint8Array(size*size);
+  let boardPickable=false;
+  function pick(x,y,radius) {
+    const u=320+x*1.36, v=510+y*1.36;
+    const r=Math.min(26,radius*1.36);
+    // Use the rendered alpha for every model, including dark surfaces.
+    // Component contacts also cover the gaps created by cursor scatter.
+    let nearest=r*r, component=-1, hit=false;
+    const right=Math.min(size-1,Math.ceil(u+r)), bottom=Math.min(size-1,Math.ceil(v+r));
+    for(let row=Math.max(0,Math.floor(v-r));row<=bottom;row++){
+      for(let col=Math.max(0,Math.floor(u-r));col<=right;col++){
+        const pixel=row*size+col;
+        const tag=boardPickable ? contacts[pixel] : 0;
+        if(!tag && !rgba[pixel*4+3])continue;
+        const distance=(col-u)**2+(row-v)**2;
+        if(distance>=nearest)continue;
+        hit=true;
+        if(!boardPickable)return {hit,component};
+        if(tag){nearest=distance;component=tag-2;}
+      }
+    }
+    return {hit,component};
+  }
+  // One transform per moving part, shared by all its particles. Part zero
+  // stays anchored. Values are offsets from the original mesh.
+  const parts=Array.from({length:21},()=>({x:0,y:0,z:0,sx:0,sy:0,slope:0,shine:0}));
+  function react(signal, strength) {
+    const {model,time,beats,levels}=signal;
+    for(const p of parts)p.x=p.y=p.z=p.sx=p.sy=p.slope=p.shine=0;
+    function hit(start,length=.18) {
+      const phase=(time-start)/length;
+      return phase>0 && phase<1 ? Math.sin(Math.PI*Math.sqrt(phase))**2*strength : 0;
+    }
+    function stretch(id,pivot,amount) {
+      parts[id].sy=amount;
+      parts[id].y=-pivot*amount;
+    }
+    switch(model) {
+      case "repomind":
+        // Send the central pulse down each spoke in note order.
+        for(let i=0;i<8;i++){
+          const p=parts[i+1], a=hit(i===7?0:beats[i]);
+          p.sx=.078*a;
+          stretch(i+1,-149,p.sx);
+          p.shine=a;
+        }
+        break;
+      case "gharsetu": {
+        const knock=hit(beats[0],.12)+hit(beats[1],.12);
+        parts[1].z=-10*knock;
+        parts[1].shine=knock;
+        parts[2].shine=.55*knock;
+        break;
+      }
+      case "ashavani":
+        // Mirrored level meters with a ripple travelling out from the mic.
+        for(let i=0;i<4;i++){
+          const wave=.5+.5*Math.sin(39*time-i*1.4);
+          stretch(i+1,-185,strength*(1.1*wave+.5*levels[i]-.36));
+          parts[i+1].shine=strength*wave;
+        }
+        break;
+      case "cashfree-sarvam": {
+        const answer=hit(beats[0]) - hit(beats[1]) + hit(beats[2]);
+        for(let i=0;i<5;i++)stretch(i+1,-75,.55*answer*Math.cos(2*i));
+        parts[6].x=10*answer;
+        parts[7].x=4*answer;
+        parts[7].shine=Math.abs(answer);
+        break;
+      }
+      case "worldquant":
+        // Scale each bar about the baseline. Move the markers rigidly and
+        // interpolate the line segment between each pair of lifted endpoints.
+        for(let i=0;i<7;i++){
+          const bounce=hit(beats[i],.215);
+          const lift=-25*bounce;
+          stretch(i+1,-14,-lift/sculpture.chartHeights[i]);
+          parts[i+1].shine=bounce;
+          parts[i+8].y=lift;
+          if(i){
+            const link=parts[i+14];
+            link.slope=(lift-parts[i+7].y)/46;
+            link.y=lift-link.slope*(i*46-138);
+          }
+        }
+        break;
+      case "digital-detective":
+        // Sweep a highlight through the printed rows and flash the lens.
+        for(let i=0;i<9;i++){
+          const scan=hit(i*.022,.106);
+          parts[i+2].shine=scan;
+          parts[i+2].z=-7*scan;
+        }
+        parts[1].shine=hit(.17,.23);
+        break;
+      case "dev-wall":
+        for(let i=0;i<3;i++){
+          const snap=hit(beats[i],.17);
+          parts[i+1].z=-14*snap;
+          parts[i+1].y=-5*snap;
+        }
+        parts[4].shine=hit(.235);
+        break;
+      case "journey":
+        // Let the trophy resonate around its stem, leaving the stand fixed.
+        parts[1].sx=.047*strength*Math.sin(time*56);
+        parts[2].z=-8*hit(.138);
+        parts[2].shine=strength;
+        break;
+      case "lab":
+        for(let i=0;i<5;i++){
+          const flash=time<.5 ? hit(beats[i],.155) : strength*highlights[i];
+          parts[i+1].shine=flash;
+          parts[i+1].z=-8*flash;
+        }
+        break;
+      case "archive":
+        for(let i=0;i<3;i++){
+          const flip=hit(beats[i],.235);
+          // Keep the exposed sheet edges together while the tabs fan out.
+          for(let j=1;j<=3;j++)parts[j].y-=5*flip;
+          parts[i+4].y=-14*flip;
+          parts[i+4].slope=(i-1)*.052*flip;
+          parts[i+4].shine=flip;
+        }
+        for(let i=4;i<=6;i++)parts[i].y+=parts[1].y;
+        break;
+      case "contact":
+        for(const p of [parts[1],parts[2]]){
+          p.y=-17*hit(0,.4);
+          p.x=10*hit(0,.4);
+          p.slope=-.045*hit(0,.36);
+        }
+        parts[2].shine=hit(beats[0])+hit(beats[1]);
+        parts[2].z=-9*parts[2].shine;
+        break;
+    }
+  }
+  function render(target,from,to,progress,yaw,clock,mix,small,still,cursor,signal) {
+    const a=get(from);
+    rgba.fill(0);
+
+    const t=smooth(Math.min(1,Math.max(0,(progress-.16)/.68)));
+    const b=t===0?a:get(to);
+    const board=from==="lab" || to==="lab";
+    boardPickable=(from==="lab" && t===0) || (to==="lab" && t===1);
+    if(boardPickable)contacts.fill(0);
+    if(board){
+      const ease=still?1:1-Math.exp(-cursor.dt*16);
+      for(let j=0;j<highlights.length;j++)
+        highlights[j]+=((j===selected?1:0)-highlights[j])*ease;
+    }
+    const likeness=from==="portrait"?1-t:0;
+    // Only scroll moves the portrait. Restore interaction as RepoMind settles.
+    const motion=still?0:smooth(Math.max(0,1-4*likeness));
+    const angle=yaw*(1-likeness)+motion*cursor.turn;
+    const tilt=motion*cursor.tilt;
+    const c=Math.cos(angle), s=Math.sin(angle), pitch=.255*(1-likeness);
+    const ct=Math.cos(tilt), st=Math.sin(tilt);
+    const swell=4*t*(1-t);
+    const tick=Math.floor(clock*.082);
+    const amount=small?66000:count;
+    // Fade in only as the first project resolves. Keep the portrait, stage
+    // and lettering fixed, even when the hero cue or UI sounds are playing.
+    const pulse=signal ? motion*signal.level : 0;
+    // A sound belongs to one endpoint. Fade its movement out before
+    // particles lose their part identities in the middle of a morph.
+    const model=signal && signal.model;
+    const presence=model===from ? 1-t : model===to ? t : 0;
+    const strength=pulse*smooth(Math.max(0,2*presence-1));
+    const mesh=strength>0 && model!=="portrait" ? (model===from?a:b) : null;
+    if(mesh)react(signal,strength);
+    const energy=(small?1.55:1)*(770-275*mix)*(1+.14*pulse);
+    const base=248-235*mix;
+    const heat=4*mix*(1-mix);
+    const radius=small?66:48;
+    const falloff=1/(radius*radius);
+    const force=cursor.force;
+    const attack=1-Math.exp(-cursor.dt*30);
+    const settle=Math.exp(-cursor.dt*8);
+    const dragX=Math.max(-9,Math.min(9,cursor.dx*.48));
+    const dragY=Math.max(-9,Math.min(9,cursor.dy*.48));
+    for(let k=0;k<amount;k++) {
+      const slot=small?Math.floor(k*count/amount):k;
+      const i=slot*stride;
+      const phase=Math.imul(1+i,1597334677)>>>0;
+      const offset=(phase>>>21)-1024;
+      const f=t+swell*offset*.000115;
+      const arc=swell*(7+((phase>>>11)&31));
+      const drift=motion*((phase&63)===0?3.3:.33);
+      let x=a[i]+(b[i]-a[i])*f + wave[phase&2047]*arc
+        + wave[(tick+phase)&2047]*drift;
+      let y=a[i+1]+(b[i+1]-a[i+1])*f + wave[(phase>>>10)&2047]*arc*.82
+        + wave[(tick*2+offset)&2047]*drift;
+      let z=a[i+2]+(b[i+2]-a[i+2])*f + wave[(phase>>>19)&2047]*arc*1.8;
+      let shine=0;
+      if(mesh){
+        const part=parts[mesh[i+5]];
+        y+=part.y+part.sy*y+part.slope*x;
+        x+=part.x+part.sx*x;
+        z+=part.z;
+        shine=part.shine;
+      }
+      const depth=x*s+z*c;
+      // The jaw turns with the head, the shoulders follow only slightly.
+      const head=1-likeness* Math.min(.87,Math.max(0,(y+102)/98));
+      x+=(x*(c-1)-z*s)*head;
+      y+=((y+191)*(ct-1)-depth*st)*head-pitch*depth;
+      if(boardPickable){
+        const tag=t===0?a[i+4]:b[i+4];
+        if(tag>=2)contacts[Math.floor(510+y*1.36)*size+Math.floor(320+x*1.36)]=tag;
+      }
+      let glow=0;
+      if(motion>0) {
+        const rx=x-cursor.x, ry=y-cursor.y;
+        const proximity=1-(rx*rx+ry*ry)*falloff;
+        let ox=pushX[slot]*settle, oy=pushY[slot]*settle;
+        if(proximity>0 && force>.002) {
+          // Let fine grains peel away while retaining the model’s contours.
+          const response=(phase&7)<3 ? 1 : .085;
+          const power=force*proximity*proximity*response;
+          const scatter=power*(.30+((phase>>>8)&255)/223);
+          ox+=attack*((rx-.32*ry)*scatter+dragX*power-ox);
+          oy+=attack*((ry+.32*rx)*scatter+dragY*power-oy);
+        }
+        pushX[slot]=ox; pushY[slot]=oy;
+        x+=motion*ox; y+=motion*oy;
+        glow=motion*Math.min(1,(Math.abs(ox)+Math.abs(oy))*.064);
+      }
+      const u=320+x*1.36;
+      const v=510+y*1.36;
+      if(u<0||u>=size-1||v<0||v>=size-1) continue;
+      const p=((v|0)*size+(u|0))*4;
+      const startTag=a[i+4], endTag=b[i+4];
+      const startAccent=board && startTag>=2 ? highlights[startTag-2] : startTag;
+      const endAccent=board && endTag>=2 ? highlights[endTag-2] : endTag;
+      const material=endAccent*f+startAccent*(1-f);
+      const tint=material+(1-2*material)*glow*.68;
+      const accent=tint+(1-tint)*Math.min(1,shine)*.72;
+      const tone=a[i+3];
+      let start=tone;
+      if(from==="portrait") {
+        // Reverse the tonal response on paper so the eyes and hair stay dark.
+        const highlight=.03+.34*tone+.38*tone*tone;
+        const shadow=.026+1.4*Math.max(0,1-1.23*tone)**2;
+        start=highlight+(shadow-highlight)*mix;
+      }
+      const lightShift=1+(1-likeness)*.22*(s+.31)*x/135;
+      const luminance=(start+(b[i+3]-start)*f)*lightShift;
+
+      const weight=.34*(1-likeness)+likeness/3;
+      const opacity=energy*weight*(luminance+.23*swell+.16*accent+glow*.17+shine*.29);
+      // Warm highlights and copper shadows for the introduction only.
+      const warmth=likeness*(1-mix);
+      const r=base+(7+180*mix)*accent+110*heat+likeness*(7+139*mix);
+      const g=base+(-122+169*mix)*accent-58*heat-warmth*(143-121*tone)+likeness*mix*28;
+      const blue=base-214*(1-mix)*accent-125*heat-warmth*(214-160*tone);
+      const dx=u-(u|0), dy=v-(v|0);
+      splat(p,r,g,blue,opacity*(1-dx)*(1-dy));
+      splat(p+4,r,g,blue,opacity*dx*(1-dy));
+      splat(p+size*4,r,g,blue,opacity*(1-dx)*dy);
+      splat(p+size*4+4,r,g,blue,opacity*dx*dy);
+    }
+    ctx.putImageData(pixels,0,0);
+    target.drawImage(bitmap,-320/1.36,-510/1.36,size/1.36,size/1.36);
+    return t;
+  }
+  return {render,pick};
+}

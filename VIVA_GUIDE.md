@@ -8,7 +8,7 @@ This guide is tailored to **your exact portfolio codebase** (`index.html`, `styl
 
 > *"Good morning/afternoon. I'm Anuraj Prafulla Satav, a first-semester B.Tech CSE (AI/ML) student at Newton School of Technology, S-VYASA Bengaluru. For my end-sem project, I built an offline-resilient, zero-dependency portfolio and print-calibrated A4 resume — and every claim on it maps directly to work I shipped this semester.*
 >
-> *My semester progressed across four pillars: **first**, college exposure starting with VajraX Mini Robo Soccer (semifinalist, infrastructure build) and the 9-mission Digital Detective systems assignment; **second**, full-stack and AI hackathons — contributing PR #2's AST Isolation Score to RepoMind at Hacktoberfest, reaching Top 150 out of 2,500+ at the Cashfree × Sarvam AI Buildathon (21 Nov 2026), and building AshaVani's multilingual voice register; **third**, quantitative research as a WorldQuant BRAIN researcher with an automated Python alpha-mining pipeline and competing in the ICPC Asia West Online Round 2026 (Amritapuri Region); and **fourth**, industry exposure at GDG DevFest Bengaluru 2026 at Google Ananta building AI agents.*
+> *My semester progressed across four pillars: **first**, college exposure starting with VajraX Mini Robo Soccer (semifinalist, infrastructure build) and the 9-mission Digital Detective systems assignment; **second**, full-stack and AI hackathons — contributing PR #2's AST Isolation Score to RepoMind at Hacktoberfest, being selected among 150 participants from 2,500+ registrations at the Cashfree × Sarvam AI Buildathon (21 Nov 2026), and building AshaVani's multilingual voice register; **third**, quantitative research as a WorldQuant BRAIN researcher with an automated Python alpha-mining pipeline and competing in the ICPC Asia West Online Round 2026 (Amritapuri Region); and **fourth**, industry exposure at GDG DevFest Bengaluru 2026 at Google Ananta building AI agents.*
 >
 > *I deliberately built this site in vanilla HTML5, CSS3, and ES6+ JavaScript so it works 100% offline during evaluation, supports dark/light persistence, keyboard navigation via `⌘K`, and includes a live binary/hex/ASCII Systems Lab inspired by Mission 5 of our coursework."*
 
@@ -16,11 +16,11 @@ This guide is tailored to **your exact portfolio codebase** (`index.html`, `styl
 
 ## 2. Live Demo Checklist (60 Seconds)
 
-1. Open `index.html` → click the terminal tabs (`profile.json` → `systems.log` → `alpha_stats`).
+1. Open `index.html` and scroll from the still portrait into the first particle model.
 2. Press **`⌘K` / `Ctrl+K`** → show fast keyboard navigation.
 3. Click **Dark/Light toggle** → explain `data-theme` CSS custom properties + `localStorage`.
-4. Filter Projects → click **Inspect Case Study** on **RepoMind** (point out PR #2 exact attribution!) and **GharSetu** (point out honest prototype status!).
-5. Scroll to **Systems Lab** → type `255` or `1000001` to show instant base conversion.
+4. Click **Case study** on **RepoMind** (point out PR #2 exact attribution!) and **GharSetu** (point out honest prototype status!).
+5. Open **Skills & Systems Lab** → **Byte & bit matrix** and type `255` or `1000001` to show instant base conversion.
 6. Click **Resume ↗** (`resume.html`) → hit **Print / Save A4 PDF** preview to show `@media print`.
 
 ---
@@ -29,7 +29,7 @@ This guide is tailored to **your exact portfolio codebase** (`index.html`, `styl
 
 ### A. Portfolio Architecture & Web Systems
 1. **Why vanilla HTML/CSS/JS instead of React or Next.js?**
-   - For a static portfolio + resume, zero dependencies mean instant load time, no build-tool failure risk offline, smaller payload, and complete mastery over every line during viva. I still use React 19 and Next.js 14 where state complexity warrants it (e.g., *RepoMind*, *AshaVani*).
+   - Static HTML, CSS and JavaScript let me serve the site without a build step. The portfolio loads the particle models and audio code in the browser.
 2. **How does the Dark / Light theme work without flickering?**
    - CSS variables (`--bg`, `--text`, `--accent`) are defined on `:root` and overridden under `[data-theme="light"]`. A tiny inline script inside `<head>` reads `localStorage` and `prefers-color-scheme` *before* the browser paints `<body>`, preventing a white-to-dark flash.
 3. **Explain the Hero Canvas animation and performance.**
@@ -53,7 +53,7 @@ This guide is tailored to **your exact portfolio codebase** (`index.html`, `styl
 
 ### C. Project-Specific Viva Questions
 11. **In RepoMind (`AdiYogeeZ`), what did *you* personally build vs. your teammates?**
-    - My merged commit was **PR #2** (`+292 / −40` lines across 4 files): `compute_isolation_score_meta()` in `routes_contribution.py` plus UI updates in `ContributionAssistantView.tsx`, `api.ts`, and `types.ts`. It counts incoming AST dependency callers on target files to label them safe leaf nodes vs. risky core hubs for beginners, paired with draft Git patch support. Teammates built the 3D force graph and indexing pipeline.
+    - Our four-person team selected two of my ideas. I contributed [PR #2](https://github.com/adhithyapandiri-a11y/AdiYogeeZ/pull/2) to our team repository (`+292 / −40` lines across 4 files): `compute_isolation_score_meta()` in `routes_contribution.py` plus UI updates in `ContributionAssistantView.tsx`, `api.ts`, and `types.ts`. It counts incoming AST dependency callers on target files to label them safe leaf nodes vs. risky core hubs for beginners, paired with draft Git patch support. Teammates built the 3D force graph and indexing pipeline.
 12. **What is an AST (Abstract Syntax Tree)?**
     - A tree representation of source code's grammatical structure created by a parser. Unlike naive text search/regex, an AST understands actual imports, function definitions, and call sites — so static analysis stays accurate and never executes untrusted code.
 13. **In GharSetu, why is it called a prototype and what is the "offline-resilient core"?**
