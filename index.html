@@ -289,7 +289,7 @@
           <li class="ledger-item">
             <span class="ledger-kind">RESEARCH</span>
             <strong class="ledger-title">WorldQuant BRAIN</strong>
-            <span class="ledger-desc">Built a Python backtesting pipeline and completed 170 China Delay 0 simulations and 8 correlation checks.</span>
+            <span class="ledger-desc">Built a Python research pipeline to generate equity signals, run historical simulations and check risk and correlation.</span>
           </li>
         </ol>
       </div>
@@ -427,21 +427,23 @@
             <details class="note-item" open>
               <summary>
                 <span class="note-idx">N-01</span>
-                <span class="note-title">WorldQuant BRAIN — Testing equity signals over time</span>
+                <span class="note-title">WorldQuant BRAIN — How I evaluate equity signals</span>
                 <span class="note-right"><span class="meta note-tag">QUANT RESEARCH</span><span class="note-sign" aria-hidden="true"></span></span>
               </summary>
               <div class="note-body">
                 <p>
-                  I compare a signal’s full backtest with its most recent two years. Reading cached results lets me check drawdown, turnover and long/short balance without rerunning a simulation.
+                  I start with a hypothesis about how to rank stocks. After checking for duplicate ideas, I simulate each candidate and record its results. I compare recent performance with the full backtest, review turnover and drawdown, and check for overlap with existing signals.
                 </p>
-                <dl class="note-metrics">
-                  <div><dt>China · Delay 0</dt><dd>170 simulations · 8 correlation checks</dd></div>
-                  <div><dt>Earlier screening batch</dt><dd>13 of 71 passed · Best Sharpe 2.17 · Fitness 1.51</dd></div>
-                  <div><dt>Separate multi-factor run</dt><dd>2.64 Sharpe · 2.28 fitness · 15.6% turnover</dd></div>
-                </dl>
-                <p class="note-disclaimer">
-                  These figures describe historical simulations. The two earlier experiments used separate batches. I keep signal formulas and raw logs private.
-                </p>
+                <div id="quantResults">
+                  <dl class="note-metrics">
+                    <div><dt>Automated screening</dt><dd>13 of 71 passed my filters. The best run reached 2.17 Sharpe and 1.51 fitness.</dd></div>
+                    <div><dt>Multi-factor backtest</dt><dd>2.64 Sharpe, 2.28 fitness and 15.6% turnover.</dd></div>
+                    <div><dt>China · Delay 0</dt><dd>170 simulations and 8 correlation checks.</dd></div>
+                  </dl>
+                  <p class="note-disclaimer">
+                    These are separate historical experiments. The China study figures count research activity. None of the figures represent live trading returns.
+                  </p>
+                </div>
               </div>
             </details>
 

@@ -144,19 +144,21 @@ const PROJECTS = [
     categoryLabel: "Quant Research",
     year: "2026",
     title: "WorldQuant BRAIN Research Pipeline",
-    subtitle: "Equity signal screening and robustness checks",
+    subtitle: "From an investment hypothesis to a tested equity signal",
     tech: "Python · BRAIN REST API · JSONL · unittest",
     github: "https://github.com/Anuraj070/worldquant-research",
-    sourceLabel: "Earlier results on GitHub",
+    sourceLabel: "Research on GitHub",
     live: "",
-    problem: "A strong historical result can depend on one unusually good period. I wanted to see whether a signal held up in recent years and how closely it tracked existing signals.",
-    challenge: "A session can expire while several simulations are running. Retrying every interrupted request could start the same simulation twice or use up the remaining API quota.",
+    problem: "Two signals can look different but pick almost the same stocks. A strong backtest can also depend on a single good period. I wanted to know which ideas added something new and held up over time.",
+    challenge: "Testing many variations makes it easy to repeat an experiment or lose track of why a signal failed. I needed a record of every attempt, including rejected candidates.",
     bullets: [
-      "Added limits on simultaneous simulations, reserved part of the API quota and made requests wait when the service asks them to slow down.",
-      "Tested session recovery with simulated API responses. The client avoids automatically replaying simulation requests and blocks automatic submission by default.",
-      "Built an offline report from cached results. It compares the full-period Sharpe ratio with the last two years and shows drawdown, peak annual turnover and the balance of long and short positions."
+      "I turn a hypothesis into candidate signals, check their syntax and compare them with previous attempts to catch duplicates.",
+      "My Python client runs batches through the BRAIN API and logs results in JSONL. It limits simultaneous runs and handles expired sessions without automatically repeating simulations.",
+      "I review Sharpe ratio and fitness alongside turnover and drawdown. An offline report compares the full backtest with its most recent two years.",
+      "I check how closely a candidate tracks existing signals and use the results to decide which idea to test next."
     ],
-    outcome: "I completed 170 simulations and 8 correlation checks in the China Delay 0 study. These counts measure research activity. In an earlier, separate screen, 13 of 71 candidates passed my filters. The best backtest in that screen had a Sharpe ratio of 2.17 and fitness of 1.51."
+    outcome: "I can trace each decision back to a recorded run and revisit a rejected idea without repeating the entire batch.",
+    resultsId: "quantResults"
   },
   {
     id: "codeforces",
@@ -479,7 +481,7 @@ const workScenes = {
   gharsetu: ["GharSetu", "GHAR SETU", "A homeowner describes a repair, like a leaking tap. My prototype breaks the job into tasks, materials and estimated costs before they request a quote.", "Five trades", "The planner covers plumbing, electrical work, painting, waterproofing and carpentry. If the AI service is down, it estimates costs using rules and CPWD reference rates."],
   ashavani: ["AshaVani", "ASHA VANI", "ASHA workers can dictate a field visit in Hindi, Kannada or English. The register extracts details and reads them back for confirmation.", "Audio pipeline", "I normalized quiet recordings before sending them for transcription. If one speech service fails, the register can switch to a second service."],
   "cashfree-sarvam": ["Cashfree × Sarvam", "VOICE AI", "Our five-person team built a voice agent for payment workflows. It passes spoken requests to the agent and reads the response aloud.", "Live demo", "Selected among 150 participants from over 2,500 registrations. We focused on keeping spoken responses fast."],
-  worldquant: ["WorldQuant", "WORLDQUANT", "I built a Python pipeline for equity research. My China Delay 0 study included 170 simulations and 8 correlation checks.", "Testing consistency", "I compare the last two years with the full backtest to see whether a signal’s performance held up."],
+  worldquant: ["WorldQuant", "WORLDQUANT", "I research ways to rank stocks on WorldQuant BRAIN. I built a Python pipeline to turn market ideas into signals, backtest them and compare their risks.", "How I screen signals", "I check whether results hold up over time, how often the portfolio trades and how closely a signal tracks ideas I’ve already tested."],
   "digital-detective": ["Digital Detective", "DETECTIVE", "I traced how a computer handles data, from individual bits to an HTTP request, across nine systems assignments.", "From CLI to browser", "My Python number converter became the interactive byte matrix in the Systems Lab."],
   "llm-pipeline": ["LLM Pipeline Explorer", "LLM PIPELINE", "I built a browser experiment that turns text into tokens and plots sentence embeddings in 3D.", "Spelling or meaning?", "Try “The dog is asleep” and “The puppy is napping.” Switch modes to see how the similarity score changes."]
 };
@@ -603,6 +605,7 @@ function openProjectDrawer(id) {
     <div><h4>Technical Challenge</h4><p>${p.challenge}</p></div>
     <div><h4>My contribution</h4><ul>${p.bullets.map((b) => `<li>${b}</li>`).join("")}</ul></div>
     <div><h4>Outcome</h4><p>${p.outcome}</p></div>
+    ${p.resultsId ? `<div><h4>Selected experiments</h4>${document.getElementById(p.resultsId).innerHTML}</div>` : ""}
     <div><h4>Technologies</h4><p class="mono" style="font-size:0.8rem; color:var(--text);">${p.tech}</p></div>
     ${p.preview ? `<a class="case-preview" href="./assets/${p.preview}.jpg" target="_blank" rel="noopener"><img src="./assets/${p.preview}.jpg" alt="${p.title} interface" />Enlarge product screenshot ↗</a>` : ""}
     ${links ? `<div style="display:flex; gap:10px; flex-wrap:wrap; padding-top:6px;">${links}</div>` : ""}
@@ -715,9 +718,9 @@ function initScrollEffects() {
 const skills = [
   {
     name:"Backtesting", part:"Processor", project:"worldquant",
-    detail:"I used Python to run equity backtests and compare results across time periods.",
-    example:"My offline report compares recent and full-period Sharpe ratios alongside drawdown and turnover.",
-    linkLabel:"Earlier results"
+    detail:"I built a Python pipeline to screen equity signals and log successful and rejected backtests.",
+    example:"In one screen, 13 of 71 candidates passed my filters. My offline report helps me check whether the results held up over time.",
+    linkLabel:"Research results"
   },
   {
     name:"SQL", part:"Memory", project:"gharsetu",
