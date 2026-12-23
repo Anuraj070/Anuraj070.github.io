@@ -310,9 +310,11 @@ const readSoundPulse = (() => {
       strike(987.76, .17, .112);
     },
     "llm-pipeline"() {
-      // Three clusters answer in sequence before the query resolves.
-      [329.63,493.88,659.25,987.77].forEach((hz,i)=>
-        tone(hz,beat(i*.076),i===3?.27:.13,.085,hz*1.012));
+      // Token taps, processor pulse, three orbits and the central query.
+      [330,392,494,587,247,494,659,784,988].forEach((hz,i)=>{
+        const at=beat(i<4 ? i*.043 : .18+(i-4)*.063);
+        tone(hz,at,i<4 ? .065 : i===8 ? .32 : .14,.074,i===4 ? 494 : hz*1.012);
+      });
     },
     journey() {
       // A mallet taps the trophy, exciting several metallic overtones.

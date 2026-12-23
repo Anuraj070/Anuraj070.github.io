@@ -1,6 +1,6 @@
 :root { --ink:#112037; --blue:#194e89; --muted:#475a70; --rule:#91a6bf; }
 * { box-sizing:border-box; margin:0; }
-body { background:#edf0f4; color:#202a36; font:10.8pt/1.4 Arial,sans-serif; }
+body { background:#edf0f4; color:#202a36; font:10.8pt/1.34 Arial,sans-serif; }
 a { color:var(--blue); text-decoration-thickness:1px; text-underline-offset:3px; }
 a:hover { color:#0c1421; }
 nav,main { width:min(210mm,100%); margin:auto; }
@@ -9,15 +9,15 @@ nav a,button { font:600 14px Arial,sans-serif; background:none; color:var(--ink)
 button { margin-left:auto; }
 .download { padding:11px 18px; color:white; background:var(--ink); border-radius:24px; }
 .download:hover { background:var(--blue); color:white; }
-main { padding:13mm 16mm; background:white; min-height:297mm; margin-bottom:32px; box-shadow:0 10px 36px #16244012; }
+main { padding:10mm 16mm; background:white; min-height:297mm; margin-bottom:32px; box-shadow:0 10px 36px #16244012; }
 header { text-align:center; }
 h1 { font:700 27pt/1.15 Georgia,serif; letter-spacing:-.04em; color:var(--ink); }
 .headline { margin-top:6px; font-size:11pt; color:var(--blue); font-weight:600; }
 address { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; font-size:10pt; font-style:normal; margin-top:14px; }
 address > * { padding:0 13px; line-height:1.1; }
 address > * + * { border-left:1px solid var(--rule); }
-section { margin-top:17px; }
-h2 { font:700 11.5pt/1.2 Arial,sans-serif; text-transform:uppercase; letter-spacing:.1em; color:var(--blue); border-bottom:1px solid var(--rule); padding-bottom:5px; margin-bottom:9px; }
+section { margin-top:13px; }
+h2 { font:700 11.5pt/1.2 Arial,sans-serif; text-transform:uppercase; letter-spacing:.1em; color:var(--blue); border-bottom:1px solid var(--rule); padding-bottom:5px; margin-bottom:7px; }
 .row { display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 12px; margin-bottom:6px; }
 h3 { font:bold 12.4pt/1.25 Arial,sans-serif; color:var(--ink); }
 .stack { border-left:1px solid var(--rule); padding-left:12px; font:italic 10pt Georgia,serif; }
@@ -27,7 +27,7 @@ h3 { font:bold 12.4pt/1.25 Arial,sans-serif; color:var(--ink); }
 ul { padding-left:20px; }
 li::marker { color:var(--blue); }
 li + li { margin-top:2px; }
-article + article { margin-top:12px; }
+article + article { margin-top:9px; }
 strong,dt { font-weight:bold; color:var(--ink); }
 dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 22px; }
 .events { margin-top:10px; }

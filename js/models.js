@@ -364,35 +364,48 @@ function createSculptures(ratings) {
         rod([44,-105,-50],[65,-84,-50],33,steel);
         break;
       case "llm-pipeline": {
-        // A projected embedding space with three neighborhoods and a query point.
-        const corner = i => [
-          (i&1 ? 108 : -108) + (i&4 ? 42 : -42),
-          -155 + (i&2 ? 110 : -110) + (i&4 ? -28 : 28),
-          i&4 ? 86 : -86
-        ];
-        for(let i=0;i<8;i++){
-          ball(...corner(i),6,chalk);
-          for(const bit of [1,2,4]){
-            if(!(i&bit)) rod(corner(i),corner(i|bit),3,steel);
+        // Four token tiles feed a layered processor below the embedding cloud.
+        for(let i=0;i<4;i++){
+          partId=i+1;
+          const x=(i-1.5)*57;
+          box(x,-29,0,46,28,39,steel);
+          box(x,-32,-3,46,25,40,chalk);
+          for(let k=0;k<4;k++){
+            box(x-12+k*8,-32,-24,4,5+((i*7+k*5)%12),2,(i+1)&(1<<k)?orange:dark);
+          }
+          rod([x,-46,0],[x*.69,-81,0],3,orange);
+        }
+        partId=5;
+        for(let i=0;i<3;i++){
+          const y=-79-i*13;
+          box(0,y,0,159-i*15,8,76-i*9,i===1?orange:steel);
+          for(let k=-6;k<=6;k++) box(k*9,y,-40+i*4,4,7,5,chalk);
+        }
+        for(let i=-2;i<=2;i++){
+          rod([i*19,-111,0],[i*6,-169,0],3,i%2?steel:orange);
+        }
+        // Tilted orbits carry small groups of related sentence vectors.
+        for(let i=0;i<3;i++){
+          partId=6+i;
+          const angle=(i-1)*.88, c=Math.cos(angle), s=Math.sin(angle);
+          function orbit(a){
+            const x=137*Math.cos(a), y=55*Math.sin(a);
+            return [x*c-y*s,-212+x*s+y*c,-68*Math.sin(a)];
+          }
+          for(let k=0;k<72;k++){
+            rod(orbit(k*Math.PI/36),orbit((k+1)*Math.PI/36),2.6,steel);
+          }
+          for(const side of [0,Math.PI]){
+            const a=side+.45+i*.25;
+            const node=orbit(a);
+            ball(...node,11,chalk);
+            for(const offset of [-.24,.24]) ball(...orbit(a+offset),5,orange);
+            rod(node,[0,-212,0],1.6,steel);
           }
         }
-        const query=[32,-139,-44];
-        const groups=[
-          [[-95,-195,-56],[-56,-230,8],[-40,-184,37],[-73,-158,-27]],
-          [[39,-231,61],[85,-206,29],[62,-174,16],[102,-160,60]],
-          [[-47,-94,-42],[5,-63,-35],[54,-92,-25],[-11,-115,18]]
-        ];
-        groups.forEach((points,i)=>{
-          partId=i+1;
-          points.forEach((pt,j)=>{
-            ball(...pt,j===0?15:10,chalk);
-            rod(pt,points[(j+1)%points.length],3,steel);
-          });
-        });
-        partId=4;
-        for(const pt of [groups[1][2],groups[2][2],groups[2][3]]) rod(query,pt,4,orange);
-        ball(...query,16,orange);
-        ring(...query,24,3,orange);
+        partId=9;
+        ball(0,-212,0,29,orange);
+        ring(0,-212,0,36,3,chalk);
         break;
       }
       case "journey":
@@ -698,10 +711,15 @@ function makeCloud() {
         parts[1].shine=hit(.17,.23);
         break;
       case "llm-pipeline":
-        for(let i=0;i<4;i++){
-          const pulse=hit(beats[i],i===3?.27:.16);
-          parts[i+1].shine=pulse;
-          parts[i+1].z=-10*pulse;
+        for(let i=0;i<9;i++){
+          const pulse=hit(beats[i],i===8 ? .32 : .16);
+          const part=parts[i+1];
+          part.shine=1.4*pulse;
+          if(i<5) part.y=-7*pulse;
+          else {
+            part.sx=.07*pulse;
+            stretch(i+1,-212,part.sx);
+          }
         }
         break;
       case "journey":
@@ -776,6 +794,11 @@ function makeCloud() {
     // Sweep a narrow crest from the first marker to the last on the audio clock.
     const trace=mesh && model==="codeforces";
     const crest=trace ? -151+302*signal.time/(signal.beats.at(-1)||.24) : 0;
+    // Ease the orbit motion out before particles change their group IDs.
+    const cloud=from==="llm-pipeline" ? a : to==="llm-pipeline" ? b : null;
+    const weight=cloud && motion ? smooth(Math.max(0,cloud===a ? 1-2*t : 2*t-1)) : 0;
+    const spin=weight ? .48*Math.sin(clock*.00067)*weight : 0;
+    const cosSpin=Math.cos(spin), sinSpin=Math.sin(spin);
     const energy=(small?1.55:1)*(770-275*mix)*(1+.14*pulse);
     const base=248-235*mix;
     const heat=4*mix*(1-mix);
@@ -799,6 +822,11 @@ function makeCloud() {
       let y=a[i+1]+(b[i+1]-a[i+1])*f + wave[(phase>>>10)&2047]*arc*.82
         + wave[(tick*2+offset)&2047]*drift;
       let z=a[i+2]+(b[i+2]-a[i+2])*f + wave[(phase>>>19)&2047]*arc*1.8;
+      if(spin && cloud[i+5]>=6){
+        const ox=x;
+        x=x*cosSpin-z*sinSpin;
+        z=ox*sinSpin+z*cosSpin;
+      }
       let shine=0;
       if(mesh){
         const part=parts[mesh[i+5]];
