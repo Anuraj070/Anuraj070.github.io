@@ -1,0 +1,51 @@
+name: Refresh Codeforces total
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/codeforces.yml', '.github/codeforces.py']
+
+permissions:
+  contents: read
+concurrency: codeforces-profile
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      total: ${{ steps.profile.outputs.total }}
+      checked: ${{ steps.profile.outputs.checked }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: profile
+        run: python3 .github/codeforces.py
+  publish:
+    needs: read
+    if: needs.read.outputs.total != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - name: Save verified results separately from site deployments
+        env:
+          TOTAL: ${{ needs.read.outputs.total }}
+          CHECKED: ${{ needs.read.outputs.checked }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git init -q -b codeforces-stats
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          gh auth setup-git
+          if git ls-remote --exit-code --heads origin codeforces-stats; then
+            git fetch --depth=1 origin codeforces-stats
+            git reset --hard FETCH_HEAD
+          fi
+          printf '{"total":%d,"checked":%d}\n' "$TOTAL" "$CHECKED" > profile.json
+          git add profile.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Refresh public Codeforces profile"
+          git push origin HEAD:codeforces-stats
