@@ -289,7 +289,7 @@
           <li class="ledger-item">
             <span class="ledger-kind">RESEARCH</span>
             <strong class="ledger-title">WorldQuant BRAIN</strong>
-            <span class="ledger-desc">Quantitative equity alpha mining with an automated local simulation &amp; mutation workflow.</span>
+            <span class="ledger-desc">Built a Python backtesting pipeline and completed 170 China Delay 0 simulations and 8 correlation checks.</span>
           </li>
         </ol>
       </div>
@@ -427,20 +427,20 @@
             <details class="note-item" open>
               <summary>
                 <span class="note-idx">N-01</span>
-                <span class="note-title">WorldQuant BRAIN — Automated Alpha Mining Methodology</span>
+                <span class="note-title">WorldQuant BRAIN — Testing equity signals over time</span>
                 <span class="note-right"><span class="meta note-tag">QUANT RESEARCH</span><span class="note-sign" aria-hidden="true"></span></span>
               </summary>
               <div class="note-body">
                 <p>
-                  Built a local Python simulation and diagnostic-mutation workflow around the WorldQuant BRAIN API (<code>alpha_miner.py</code>) to batch economic hypotheses, run syntax dry-checks, record structured JSONL evaluation logs, and test Sharpe, Fitness, Turnover, and Drawdown gates.
+                  I compare a signal’s full backtest with its most recent two years. Reading cached results lets me check drawdown, turnover and long/short balance without rerunning a simulation.
                 </p>
                 <dl class="note-metrics">
-                  <div><dt>Automated log count</dt><dd>71 evaluated · 13 passed gates</dd></div>
-                  <div><dt>Best auto-run backtest</dt><dd>2.17 Sharpe · 1.51 Fitness</dd></div>
-                  <div><dt>Separate simulated batch</dt><dd>2.64 Sharpe · 2.28 Fitness · 15.6% TO</dd></div>
+                  <div><dt>China · Delay 0</dt><dd>170 simulations · 8 correlation checks</dd></div>
+                  <div><dt>Earlier screening batch</dt><dd>13 of 71 passed · Best Sharpe 2.17 · Fitness 1.51</dd></div>
+                  <div><dt>Separate multi-factor run</dt><dd>2.64 Sharpe · 2.28 fitness · 15.6% turnover</dd></div>
                 </dl>
                 <p class="note-disclaimer">
-                  Strict confidentiality: raw Fast Expressions, proprietary data fields, credentials, and internal alpha IDs are never published here. Backtest figures reflect simulated historical evaluations recorded locally — not live trading returns.
+                  These figures describe historical simulations. The two earlier experiments used separate batches. I keep signal formulas and raw logs private.
                 </p>
               </div>
             </details>

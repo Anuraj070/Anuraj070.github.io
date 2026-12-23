@@ -144,19 +144,19 @@ const PROJECTS = [
     categoryLabel: "Quant Research",
     year: "2026",
     title: "WorldQuant BRAIN Research Pipeline",
-    subtitle: "Testing equity signals against historical market data",
-    tech: "Python · REST API · JSONL Logging",
+    subtitle: "Equity signal screening and robustness checks",
+    tech: "Python · BRAIN REST API · JSONL · unittest",
     github: "https://github.com/Anuraj070/worldquant-research",
-    sourceLabel: "GitHub research",
+    sourceLabel: "Earlier results on GitHub",
     live: "",
-    problem: "Testing one signal at a time made it hard to compare results across runs or see why a candidate failed.",
-    challenge: "A high Sharpe ratio alone can hide frequent trading or steep losses. I wanted to review turnover and drawdown alongside returns.",
+    problem: "A strong historical result can depend on one unusually good period. I wanted to see whether a signal held up in recent years and how closely it tracked existing signals.",
+    challenge: "A session can expire while several simulations are running. Retrying every interrupted request could start the same simulation twice or use up the remaining API quota.",
     bullets: [
-      "Built a Python client that checks candidate signals, submits them to the BRAIN API and logs each result in JSONL for comparison.",
-      "Simulated 71 candidates. Thirteen passed my filters. The best automated result had a Sharpe ratio of 2.17 and fitness of 1.51.",
-      "A separate multi-factor batch reached 2.64 Sharpe, 2.28 Fitness, and 15.6% turnover (simulated backtest figures)."
+      "Added limits on simultaneous simulations, reserved part of the API quota and made requests wait when the service asks them to slow down.",
+      "Tested session recovery with simulated API responses. The client avoids automatically replaying simulation requests and blocks automatic submission by default.",
+      "Built an offline report from cached results. It compares the full-period Sharpe ratio with the last two years and shows drawdown, peak annual turnover and the balance of long and short positions."
     ],
-    outcome: "I can now compare failed and successful tests without rerunning the entire batch. The figures describe historical simulations only."
+    outcome: "I completed 170 simulations and 8 correlation checks in the China Delay 0 study. These counts measure research activity. In an earlier, separate screen, 13 of 71 candidates passed my filters. The best backtest in that screen had a Sharpe ratio of 2.17 and fitness of 1.51."
   },
   {
     id: "codeforces",
@@ -479,7 +479,7 @@ const workScenes = {
   gharsetu: ["GharSetu", "GHAR SETU", "A homeowner describes a repair, like a leaking tap. My prototype breaks the job into tasks, materials and estimated costs before they request a quote.", "Five trades", "The planner covers plumbing, electrical work, painting, waterproofing and carpentry. If the AI service is down, it estimates costs using rules and CPWD reference rates."],
   ashavani: ["AshaVani", "ASHA VANI", "ASHA workers can dictate a field visit in Hindi, Kannada or English. The register extracts details and reads them back for confirmation.", "Audio pipeline", "I normalized quiet recordings before sending them for transcription. If one speech service fails, the register can switch to a second service."],
   "cashfree-sarvam": ["Cashfree × Sarvam", "VOICE AI", "Our five-person team built a voice agent for payment workflows. It passes spoken requests to the agent and reads the response aloud.", "Live demo", "Selected among 150 participants from over 2,500 registrations. We focused on keeping spoken responses fast."],
-  worldquant: ["WorldQuant", "WORLDQUANT", "Which trading ideas hold up against historical data? I built a Python pipeline to backtest equity signals and compare risk, returns and trading frequency.", "Simulation results", "My pipeline logged each run so I could see why signals failed. Of 71 signals, 13 passed my filters. The best simulated Sharpe ratio was 2.17."],
+  worldquant: ["WorldQuant", "WORLDQUANT", "I built a Python pipeline for equity research. My China Delay 0 study included 170 simulations and 8 correlation checks.", "Testing consistency", "I compare the last two years with the full backtest to see whether a signal’s performance held up."],
   "digital-detective": ["Digital Detective", "DETECTIVE", "I traced how a computer handles data, from individual bits to an HTTP request, across nine systems assignments.", "From CLI to browser", "My Python number converter became the interactive byte matrix in the Systems Lab."],
   "llm-pipeline": ["LLM Pipeline Explorer", "LLM PIPELINE", "I built a browser experiment that turns text into tokens and plots sentence embeddings in 3D.", "Spelling or meaning?", "Try “The dog is asleep” and “The puppy is napping.” Switch modes to see how the similarity score changes."]
 };
@@ -715,9 +715,9 @@ function initScrollEffects() {
 const skills = [
   {
     name:"Backtesting", part:"Processor", project:"worldquant",
-    detail:"I used Python to check signal syntax, run backtests and log each result in JSONL.",
-    example:"13 of 71 signals passed my filters. I compared Sharpe ratio and fitness alongside turnover and drawdown.",
-    linkLabel:"Research results"
+    detail:"I used Python to run equity backtests and compare results across time periods.",
+    example:"My offline report compares recent and full-period Sharpe ratios alongside drawdown and turnover.",
+    linkLabel:"Earlier results"
   },
   {
     name:"SQL", part:"Memory", project:"gharsetu",
