@@ -710,37 +710,49 @@ function initScrollEffects() {
 /* --------------------------------------------------------------------------
    Skills & Systems Lab
    -------------------------------------------------------------------------- */
+// Component order matches the five pickable parts of the motherboard.
+// Pin code excerpts to commits so later edits cannot shift the linked lines.
 const skills = [
   {
-    name:"Languages", part:"Processor", project:"worldquant",
-    detail:"I’m strongest in Python and SQL (MySQL). I’m a beginner in HTML, CSS and JavaScript.",
-    example:"I used Python to generate equity signals and compare simulation results on WorldQuant BRAIN."
+    name:"Backtesting", part:"Processor", project:"worldquant",
+    detail:"I used Python to check signal syntax, run backtests and log each result in JSONL.",
+    example:"13 of 71 signals passed my filters. I compared Sharpe ratio and fitness alongside turnover and drawdown.",
+    linkLabel:"Research results"
   },
   {
-    name:"Libraries", part:"Memory", title:"Physics coursework",
-    detail:"NumPy for numerical work and Matplotlib for plotting.",
-    example:"In physics class, I worked with arrays in NumPy and plotted the results with Matplotlib."
+    name:"SQL", part:"Memory", project:"gharsetu",
+    detail:"I built a SQLite search that combines a category filter with a keyword.",
+    example:"The query checks product names, descriptions and tags. I passed search terms as parameters to keep them separate from the SQL.",
+    linkLabel:"SQL query",
+    url:"https://github.com/Anuraj070/Ghar-Setu/blob/cb1f601d174d52757a92b7dbb96c1081f329dd90/database.py#L547-L561"
   },
   {
-    name:"Practices", part:"Expansion slots", project:"repomind",
-    detail:"Git forks, branches and pull requests, debugging, and building and testing alphas for quantitative research.",
-    example:"In pull request #2, I added an isolation score to help contributors find safer files to edit."
+    name:"Git workflow", part:"Expansion slots", project:"repomind",
+    detail:"I used a fork and a pull request to contribute two features to our team’s repository.",
+    example:"PR #2 added a risk label based on how many files depend on a module, plus a way to preview a Git patch.",
+    linkLabel:"Merged PR #2", tool:"ast"
   },
   {
-    name:"Tools", part:"I/O ports", project:"digital-detective",
-    detail:"Git, GitHub, VS Code, Google Antigravity, Codex, Claude Code and the Bash terminal on macOS and Linux.",
-    example:"I used the terminal to inspect running processes, check file permissions and test DNS lookups in Digital Detective."
+    name:"Binary & hex", part:"I/O ports", project:"digital-detective",
+    detail:"I wrote a Python converter that displays one decimal number in binary and hexadecimal.",
+    example:"Try 42 in the bit matrix. It appears as 00101010 in eight bits and 2A in hexadecimal.",
+    linkLabel:"Python converter", tool:"bytes",
+    url:"https://github.com/Anuraj070/digital-detective-8443/blob/0828033feab6e058fca16d7b585ab1380580dc0d/mission-05-numbers-data/number_converter.py#L1-L14"
   },
   {
-    name:"Foundations", part:"Chipset", project:"llm-pipeline",
-    detail:"Tokenizers and embeddings, binary and hexadecimal number systems, networking basics, macOS processes and permissions.",
-    example:"I compared sentences by spelling and meaning, then plotted their vectors in 3D in LLM Pipeline Explorer."
+    name:"Embeddings", part:"Chipset", project:"llm-pipeline",
+    detail:"I used JavaScript to compare sentence embeddings with cosine similarity.",
+    example:"I ranked the five closest pairs using the full vectors. The 3D plot shows a simplified view of those relationships.",
+    linkLabel:"Similarity code",
+    url:"https://github.com/Anuraj070/llm-pipeline-explorer-app/blob/d10283f5838f39e0520b8f1554d36e3797dd2cb7/index.html#L1333-L1368"
   }
 ];
 
 function initSkills() {
   const list=document.getElementById("skillList");
   const caseButton=document.getElementById("skillCase");
+  const evidence=document.getElementById("skillEvidence");
+  const experiments=document.querySelector(".compact-lab");
   const tooltip=document.getElementById("boardTip");
   const part=document.getElementById("skillPart");
   let selected=-1, pinned=-1;
@@ -754,9 +766,11 @@ function initSkills() {
     });
     document.getElementById("skillDetail").textContent=skill.detail;
     part.textContent=skill.part;
-    document.getElementById("skillProject").textContent=skill.title || workScenes[skill.project][0];
+    document.getElementById("skillProject").textContent=workScenes[skill.project][0];
     document.getElementById("skillExample").textContent=skill.example;
-    caseButton.hidden=!skill.project;
+    evidence.href=skill.url || PROJECTS.find(p=>p.id===skill.project).github;
+    evidence.textContent=skill.linkLabel+" ↗";
+    experiments.dataset.tool=skill.tool || "ast";
     window.dispatchEvent(new CustomEvent("skillchange",{detail:index}));
   }
   function pin(index) {
@@ -784,7 +798,7 @@ function initSkills() {
   skills.forEach((skill,i)=>{
     const button=document.createElement("button");
     button.type="button";
-    button.setAttribute("aria-controls","skillDetail skillProject skillExample");
+    button.setAttribute("aria-controls","skillDetail skillProject skillExample skillEvidence skillCase");
     button.innerHTML='<span>0'+(i+1)+'</span>'+skill.name;
     button.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")select(i);});
     button.addEventListener("focus",()=>select(i));

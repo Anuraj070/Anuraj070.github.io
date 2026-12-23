@@ -1452,6 +1452,8 @@ html:has(.backdrop:not([hidden])) { overflow:hidden; }
 #skillList button[aria-pressed=true], .skill-part { color:var(--accent); }
 .skill-part::before { content:""; display:inline-block; width:8px; height:8px; background:currentColor; margin-right:9px; }
 #skillDetail { margin-top:14px; }
+.skill-links { display:flex; flex-wrap:wrap; align-items:center; column-gap:14px; }
+#skillEvidence { color:var(--accent); }
 .lab-experiments { margin-top:clamp(20px,4vh,52px); }
 .compact-lab { display:none; }
 @media(min-width:860px) and (max-height:690px) {
@@ -1468,7 +1470,8 @@ html:has(.backdrop:not([hidden])) { overflow:hidden; }
   #skillList button { width:auto; border:1px solid color-mix(in srgb,currentColor 32%,transparent); font-size:12px; border-radius:24px; padding:6px 9px; }
   #skillList button[aria-pressed=true] { background:var(--text); color:var(--bg); }
   #skillList button span, #skillList button::after, .lab-experiments { display:none; }
-  #skillCase { font-size:12px; display:inline-block; margin:8px 14px 0 0; }
+  .skill-links { column-gap:10px; }
+  .skill-links .text-link { font-size:12px; margin-top:8px; }
   [data-chapter="lab"] :is(.skill-part,h3) { display:inline; font:600 12px var(--font-mono); letter-spacing:0; }
   [data-chapter="lab"] h3::before { content:" / "; }
   [data-chapter="lab"] p { font-size:13px; line-height:1.34; }
