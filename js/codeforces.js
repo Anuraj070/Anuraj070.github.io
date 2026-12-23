@@ -4,15 +4,19 @@ const codeforces = (() => {
   const ratings = [367, 602, 757];
   let rounds = [1134, 1138, 1142];
   let distribution = {800:39, 900:2, 1000:1, Unrated:3};
-  const solved = () => Object.values(distribution).reduce((sum,count)=>sum+count,0);
+  // The all-time total on the profile can exceed public user.status records.
+  const profileSnapshot = { solved:58, date:"23 Dec 2026" };
+  const publicSolved = () => Object.values(distribution).reduce((sum,count)=>sum+count,0);
   let status = "Snapshot · 23 Dec 2026";
   const recent = () => ratings.slice(-10);
   const stats = () => `
     <dl class="cf-stats">
       <div><dt>Rating</dt><dd>${ratings.at(-1)}</dd></div>
-      <div><dt>Solved</dt><dd>${solved()}</dd></div>
+      <div><dt>${publicSolved() > profileSnapshot.solved ? "Public solves" : "Solved¹"}</dt>
+        <dd>${Math.max(profileSnapshot.solved,publicSolved())}</dd></div>
       <div><dt>Rated contests</dt><dd>${ratings.length}</dd></div>
-    </dl><span class="rating-updated">${status}</span>`;
+    </dl><span class="rating-updated">${status}</span>
+    ${publicSolved() <= profileSnapshot.solved ? `<div class="rating-updated">¹ Profile total · ${profileSnapshot.date}</div>` : ""}`;
 
   function history() {
     const values = recent();
@@ -43,9 +47,10 @@ const codeforces = (() => {
   }
 
   function difficulties() {
-    return `<h4>Problems solved by difficulty</h4><dl class="cf-difficulty">
+    return `<h4>Public solves by difficulty</h4>
+      <p>The public API lists ${publicSolved()} distinct problems with accepted solutions. Only those problems appear in this breakdown.</p><dl class="cf-difficulty">
       ${Object.entries(distribution).map(([rating,count])=>`<div>
-        <dt>${rating}</dt><dd><meter value="${count}" max="${solved()}" aria-label="${rating} difficulty"></meter>${count}</dd>
+        <dt>${rating}</dt><dd><meter value="${count}" max="${publicSolved()}" aria-label="${rating} difficulty"></meter>${count}</dd>
       </div>`).join("")}</dl>`;
   }
 
@@ -91,10 +96,10 @@ const codeforces = (() => {
       ratings.splice(0,ratings.length,...next);
       rounds = names;
       distribution = counts;
-      status = "Live · updated " + new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+      status = "Live ratings · updated " + new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
       if(changed) window.dispatchEvent(new Event("ratingschange"));
     } catch {
-      status = status.replace("Live · updated", "Last checked");
+      status = status.replace("Live ratings · updated", "Last checked");
     }
     document.querySelectorAll("[data-cf-difficulty]").forEach(el=>el.innerHTML=difficulties());
     document.querySelectorAll("[data-cf-stats]").forEach(el=>el.innerHTML=stats());
