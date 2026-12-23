@@ -1,6 +1,6 @@
 // One spatially ordered point set per model. The same index follows a
 // continuous path through every shape, including the portrait.
-function createSculptures() {
+function createSculptures(ratings) {
   const cache = new Map();
   const chartHeights=[56,104,76,162,126,196,248];
   const count = 144000;
@@ -254,6 +254,38 @@ function createSculptures() {
         rod([-12,-183,-73],[12,-183,-73],3,chalk);
         for(let i=0;i<3;i++) box(0,-141+i*6,0,67,3,59,dark);
         break;
+      case "codeforces": {
+        // Equal contest spacing. The chart and its cue use the same last ten ratings.
+        const values=ratings.slice(-10);
+        const low=Math.min(...values), span=Math.max(100,Math.max(...values)-low);
+        box(0,-9,0,354,16,102,steel);
+        box(0,-20,0,340,6,92,chalk);
+        for(let x=-150;x<=150;x+=25) box(x,-23,0,2,2,84,dark);
+        for(let i=0;i<5;i++) {
+          const y=-70-50*i;
+          box(-166,y,32,14,4,5,chalk);
+          box(0,y,34,312,1.8,2,.35);
+        }
+        box(-171,-155,32,5,270,6,chalk);
+        let previous;
+        values.forEach((rating,i)=>{
+          const x=values.length===1?0:-128+264*i/(values.length-1);
+          const y=-70-200*(rating-low)/span;
+          const last=i===values.length-1;
+          const spot=[x,y,-22];
+          partId=0;
+          for(let j=-30;j>y+12;j-=13) box(x,j,0,3,7,3,steel);
+          box(x,-24,0,15,3,40,orange);
+          if(previous) rod(previous,spot,10,orange);
+          partId=i+1;
+          const r=values.length>6?6:11;
+          ball(x,y,-30,r,last?orange:chalk);
+          ring(x,y,-30,r+5,3,chalk);
+          if(last) ring(x,y,-30,r+13,3,orange);
+          previous=spot;
+        });
+        break;
+      }
       case "worldquant": {
         const heights=chartHeights;
         box(0,-7,0,336,14,128,.28);
@@ -482,7 +514,7 @@ function createSculptures() {
   }
   return {get,count,stride,cache,chartHeights};
 }
-const sculpture=createSculptures();
+const sculpture=createSculptures(codeforces.ratings);
 
 // Draw each persistent particle once per frame. A seeded curved path gives
 // the same position in either scroll direction, including mid-transition.
@@ -584,6 +616,13 @@ function makeCloud() {
         parts[7].shine=Math.abs(answer);
         break;
       }
+      case "codeforces":
+        for(let i=0;i<beats.length;i++) {
+          const pop=hit(beats[i],.28);
+          parts[i+1].z=-20*pop;
+          parts[i+1].shine=1.6*pop;
+        }
+        break;
       case "worldquant":
         // Scale each bar about the baseline. Move the markers rigidly and
         // interpolate the line segment between each pair of lifted endpoints.

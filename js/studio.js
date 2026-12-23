@@ -15,7 +15,8 @@
       idle(()=>{sculpture.get(todo.shift());fallback();});
     };
     warming=true;
-    const source="const meshes=("+createSculptures.toString()+")();"+`
+    const history=JSON.stringify(codeforces.recent());
+    const source="const meshes=("+createSculptures.toString()+")("+history+");"+`
       onmessage=({data:ids})=>{
         for(const id of ids) {
           const mesh=meshes.get(id);
@@ -28,6 +29,7 @@
       const worker=new Worker(url);
       worker.onmessage=({data})=>{
         if(!data) {worker.terminate();warming=false;return;}
+        if(data.id==="codeforces" && history!==JSON.stringify(codeforces.recent())) return;
         if(!sculpture.cache.has(data.id)) sculpture.cache.set(data.id,data.mesh);
       };
       worker.onerror=()=>{worker.terminate();fallback();};
@@ -295,6 +297,11 @@
       if (!motion.matches) frame=requestAnimationFrame(loop);
     }
 
+    window.addEventListener("ratingschange",()=>{
+      sculpture.cache.delete("codeforces");
+      warmUp(["codeforces"]);
+      if(motion.matches) paint();
+    });
     window.addEventListener("scenechange",({detail})=>{
       const reset=!scene || scene.ids!==detail.ids;
       const changed=reset || scene.index!==detail.index;

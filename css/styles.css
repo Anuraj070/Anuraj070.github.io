@@ -1594,3 +1594,22 @@ html:has(.backdrop:not([hidden])) { overflow:hidden; }
 @media(max-width:600px) {
   #contactBackdrop .panel-body { padding: 16px; }
 }
+
+/* Competitive programming */
+.cf-stats { display:flex; gap:clamp(14px,2vw,32px); margin:18px 0 8px; }
+.cf-stats div { display:flex; flex-direction:column-reverse; gap:3px; }
+.cf-stats dd { font:700 clamp(26px,2.6vw,44px)/1 var(--font-display); letter-spacing:-.045em; }
+.cf-stats div:first-child dd, .cf-rounds li:last-child b { color:var(--accent); }
+.cf-stats dt,.rating-updated,.cf-rounds { font:12px/1.5 var(--font-mono); }
+.rating-updated { opacity:.78; }
+.cf-rounds { list-style:none; padding:0; margin-top:14px; }
+.cf-rounds li { display:flex; justify-content:space-between; padding:6px 0; border-top:1px solid currentColor; }
+.cf-work .cf-rounds li:nth-last-child(n+5) { display:none; }
+@media(max-width:1050px) {
+  .cf-stats dt,.rating-updated { font-size:11px; }
+  .cf-stats { margin:8px 0 4px; gap:16px; }
+}
+.cf-difficulty > div, .cf-difficulty dd { display:flex; align-items:center; gap:14px; font:13px/2 var(--font-mono); }
+.cf-difficulty dt { width:8ch; }
+.cf-difficulty dd, .cf-difficulty meter { flex:1; min-width:0; }
+.cf-difficulty meter::-webkit-meter-optimum-value { background:var(--accent); }

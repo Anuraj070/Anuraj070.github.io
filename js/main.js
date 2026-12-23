@@ -158,6 +158,15 @@ const PROJECTS = [
     outcome: "I can now compare failed and successful tests without rerunning the entire batch. The figures describe historical simulations only."
   },
   {
+    id: "codeforces",
+    chapterTitle: "Codeforces",
+    cat: "coursework",
+    categoryLabel: "Competitive programming",
+    year: "Anuraj77",
+    title: "Codeforces",
+    subtitle: "Rated contests and practice problems"
+  },
+  {
     id: "gharsetu",
     chapterTitle: "GharSetu",
     cat: "personal",
@@ -462,6 +471,7 @@ async function copyEmail() {
    Scroll-driven project gallery
    -------------------------------------------------------------------------- */
 const workScenes = {
+  codeforces: ["Codeforces", "CODEFORCES"],
   repomind: ["RepoMind", "REPO MIND", "RepoMind helps newcomers choose a first issue. I built a score that shows how many other files depend on the code they want to change.", "Team of four", "Our team selected two of my ideas. My merged PR added the score, risk labels and a draft patch workflow. Even a file with few callers can contain critical logic."],
   gharsetu: ["GharSetu", "GHAR SETU", "A homeowner describes a repair, like a leaking tap. My prototype breaks the job into tasks, materials and estimated costs before they request a quote.", "Five trades", "The planner covers plumbing, electrical work, painting, waterproofing and carpentry. If the AI service is down, it estimates costs using rules and CPWD reference rates."],
   ashavani: ["AshaVani", "ASHA VANI", "ASHA workers can dictate a field visit in Hindi, Kannada or English. The register extracts details and reads them back for confirmation.", "Audio pipeline", "I normalized quiet recordings before sending them for transcription. If one speech service fails, the register can switch to a second service."],
@@ -545,6 +555,7 @@ function updateGallery() {
 function renderProjects(filter = "all") {
   gallery = PROJECTS.filter(p => filter === "all" || p.cat === filter);
   slides.innerHTML = gallery.map(p => {
+    if(p.id==="codeforces") return codeforces.slide();
     const [title, , intro, heading, note] = workScenes[p.id];
     return `<article class="work" inert>
       <div class="work-story">
@@ -582,7 +593,7 @@ function openProjectDrawer(id) {
     p.live ? `<a class="btn btn-primary btn-sm" href="${p.live}" target="_blank" rel="noopener">Open Live Demo ↗</a>` : ""
   ].filter(Boolean).join("");
 
-  document.getElementById("drawerBody").innerHTML = `
+  document.getElementById("drawerBody").innerHTML = id==="codeforces" ? codeforces.details() : `
     <div><h4>Project overview</h4><p>${workScenes[p.id][2]}</p></div>
     ${p.diagram ? `<div class="case-diagram">${DIAGRAMS[p.diagram]}</div>` : ""}
     <div><h4>Problem</h4><p>${p.problem}</p></div>

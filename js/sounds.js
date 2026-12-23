@@ -286,6 +286,18 @@ const readSoundPulse = (() => {
       tone(587.33, beat(.206), .17, .126, 1175);
       tone(1175, .206, .09, .034, 2350);
     },
+    codeforces() {
+      // Keyboard ticks and a pitched chime for each rating point.
+      const ratings=codeforces.recent();
+      const min=Math.min(...ratings), range=Math.max(100,Math.max(...ratings)-min);
+      ratings.forEach((rating,i)=>{
+        const at=beat(i*Math.min(.135,.68/ratings.length));
+        const hz=notes[Math.round((rating-min)*7/range)];
+        tone(980,at,.029,.048,140);
+        strike(hz,at+.012,.092);
+        if(i===ratings.length-1) tone(hz*1.5,at+.042,.26,.055);
+      });
+    },
     worldquant() {
       // Trace the seven bars in the same rising and dipping order.
       [0, 2, 1, 4, 3, 5, 7].forEach((note, i) =>
