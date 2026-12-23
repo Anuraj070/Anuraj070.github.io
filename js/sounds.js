@@ -309,6 +309,11 @@ const readSoundPulse = (() => {
       tone(220, 0, .21, .07, 1320);
       strike(987.76, .17, .112);
     },
+    "llm-pipeline"() {
+      // Three clusters answer in sequence before the query resolves.
+      [329.63,493.88,659.25,987.77].forEach((hz,i)=>
+        tone(hz,beat(i*.076),i===3?.27:.13,.085,hz*1.012));
+    },
     journey() {
       // A mallet taps the trophy, exciting several metallic overtones.
       texture(3100, 1300, 0, .048, .003, .22);

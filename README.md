@@ -13,7 +13,7 @@ A **clean, calm, genuinely interactive** single-page portfolio and 1-page A4 res
     4. DevFest Bengaluru 2026 @ Google Ananta (Hands-on AI Agents workshop, 5 Dec 2026)
     5. WorldQuant BRAIN Research (no raw formulas/IDs exposed)
     6. ICPC Asia West Online Round 2026 — Amritapuri Region (3 Oct 2026)
-  - **Project chapters and case studies** (WorldQuant BRAIN, Codeforces, GharSetu, RepoMind, AshaVani, Cashfree × Sarvam AI, Digital Detective).
+  - **Project chapters and case studies** (WorldQuant BRAIN, Codeforces, GharSetu, RepoMind, AshaVani, Cashfree × Sarvam AI, Digital Detective, LLM Pipeline Explorer).
   - **Interactive Systems & AI Mini-Lab**: Base & ASCII Converter, 7-Step HTTP/HTTPS Lifecycle Stepper, and RepoMind AST Isolation Score Simulator.
   - **Certificates Gallery + Keyboard-Navigable Lightbox** (all 4 real uploaded proofs live, plus local file preview for optional remaining slots).
   - **`⌘K` / `Ctrl+K` Quick Jump Palette** & **Copy Email** toast.

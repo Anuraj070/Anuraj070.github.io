@@ -285,6 +285,26 @@ const PROJECTS = [
       "Verified DNS lookups, latency checks, and Git branch/PR workflows."
     ],
     outcome: "Public documented repository serving as the systems foundation for this portfolio’s interactive labs."
+  },
+  {
+    id: "llm-pipeline",
+    chapterTitle: "LLM Pipeline",
+    cat: "coursework",
+    categoryLabel: "AI · Interactive learning",
+    year: "2026",
+    title: "LLM Pipeline Explorer",
+    subtitle: "From text to tokens and sentence embeddings",
+    tech: "JavaScript · Transformers.js · MiniLM · Plotly.js",
+    github: "https://github.com/Anuraj070/llm-pipeline-explorer-app",
+    live: "https://llm-pipeline-explorer-rouge.vercel.app/",
+    problem: "Two sentences can share almost no words and still mean the same thing. How can someone see that difference?",
+    challenge: "A 3D view loses information. I wanted visitors to explore the plot without confusing distances on screen with the actual similarity scores.",
+    bullets: [
+      "Built a teaching tokenizer with a vocabulary slider so visitors can see which words keep their IDs as the vocabulary shrinks.",
+      "Added two ways to compare sentences, one based on three-character fragments and another using MiniLM in the browser.",
+      "Projected vectors into 3D with principal component analysis and ranked sentence pairs by cosine similarity in the original vector space."
+    ],
+    outcome: "Visitors can enter a sentence, inspect its tokens and compare its three closest matches in both modes without an API key."
   }
 ];
 
@@ -460,7 +480,8 @@ const workScenes = {
   ashavani: ["AshaVani", "ASHA VANI", "ASHA workers can dictate a field visit in Hindi, Kannada or English. The register extracts details and reads them back for confirmation.", "Audio pipeline", "I normalized quiet recordings before sending them for transcription. If one speech service fails, the register can switch to a second service."],
   "cashfree-sarvam": ["Cashfree × Sarvam", "VOICE AI", "Our five-person team built a voice agent for payment workflows. It passes spoken requests to the agent and reads the response aloud.", "Live demo", "Selected among 150 participants from over 2,500 registrations. We focused on keeping spoken responses fast."],
   worldquant: ["WorldQuant", "WORLDQUANT", "Which trading ideas hold up against historical data? I built a Python pipeline to backtest equity signals and compare risk, returns and trading frequency.", "Simulation results", "My pipeline logged each run so I could see why signals failed. Of 71 signals, 13 passed my filters. The best simulated Sharpe ratio was 2.17."],
-  "digital-detective": ["Digital Detective", "DETECTIVE", "I traced how a computer handles data, from individual bits to an HTTP request, across nine systems assignments.", "From CLI to browser", "My Python number converter became the interactive byte matrix in the Systems Lab."]
+  "digital-detective": ["Digital Detective", "DETECTIVE", "I traced how a computer handles data, from individual bits to an HTTP request, across nine systems assignments.", "From CLI to browser", "My Python number converter became the interactive byte matrix in the Systems Lab."],
+  "llm-pipeline": ["LLM Pipeline Explorer", "LLM PIPELINE", "I built a browser experiment that turns text into tokens and plots sentence embeddings in 3D.", "Spelling or meaning?", "Try “The dog is asleep” and “The puppy is napping.” Switch modes to see how the similarity score changes."]
 };
 let gallery = [];
 const track = document.getElementById("track");
@@ -711,9 +732,9 @@ const skills = [
     example:"I used the terminal to inspect running processes, check file permissions and test DNS lookups in Digital Detective."
   },
   {
-    name:"Foundations", part:"Chipset", project:"digital-detective",
+    name:"Foundations", part:"Chipset", project:"llm-pipeline",
     detail:"Tokenizers and embeddings, binary and hexadecimal number systems, networking basics, macOS processes and permissions.",
-    example:"I wrote a Python number converter and traced how DNS and HTTP work when a browser loads a page."
+    example:"I compared sentences by spelling and meaning, then plotted their vectors in 3D in LLM Pipeline Explorer."
   }
 ];
 

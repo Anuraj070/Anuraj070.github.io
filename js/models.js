@@ -363,6 +363,38 @@ function createSculptures(ratings) {
         }
         rod([44,-105,-50],[65,-84,-50],33,steel);
         break;
+      case "llm-pipeline": {
+        // A projected embedding space with three neighborhoods and a query point.
+        const corner = i => [
+          (i&1 ? 108 : -108) + (i&4 ? 42 : -42),
+          -155 + (i&2 ? 110 : -110) + (i&4 ? -28 : 28),
+          i&4 ? 86 : -86
+        ];
+        for(let i=0;i<8;i++){
+          ball(...corner(i),6,chalk);
+          for(const bit of [1,2,4]){
+            if(!(i&bit)) rod(corner(i),corner(i|bit),3,steel);
+          }
+        }
+        const query=[32,-139,-44];
+        const groups=[
+          [[-95,-195,-56],[-56,-230,8],[-40,-184,37],[-73,-158,-27]],
+          [[39,-231,61],[85,-206,29],[62,-174,16],[102,-160,60]],
+          [[-47,-94,-42],[5,-63,-35],[54,-92,-25],[-11,-115,18]]
+        ];
+        groups.forEach((points,i)=>{
+          partId=i+1;
+          points.forEach((pt,j)=>{
+            ball(...pt,j===0?15:10,chalk);
+            rod(pt,points[(j+1)%points.length],3,steel);
+          });
+        });
+        partId=4;
+        for(const pt of [groups[1][2],groups[2][2],groups[2][3]]) rod(query,pt,4,orange);
+        ball(...query,16,orange);
+        ring(...query,24,3,orange);
+        break;
+      }
       case "journey":
         stand();
         partId=1;
@@ -664,6 +696,13 @@ function makeCloud() {
           parts[i+2].z=-7*scan;
         }
         parts[1].shine=hit(.17,.23);
+        break;
+      case "llm-pipeline":
+        for(let i=0;i<4;i++){
+          const pulse=hit(beats[i],i===3?.27:.16);
+          parts[i+1].shine=pulse;
+          parts[i+1].z=-10*pulse;
+        }
         break;
       case "journey":
         // Let the trophy resonate around its stem, leaving the stand fixed.
