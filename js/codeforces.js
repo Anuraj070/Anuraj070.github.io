@@ -161,5 +161,12 @@ const codeforces = (() => {
   }
   window.addEventListener("load",refresh,{once:true});
   setInterval(()=>{if(!document.hidden)refresh();}, 15*60*1000);
-  return {slide,details,recent,ratings};
+  function contestLabel(index) {
+    const k=ratings.length-recent().length+index;
+    const name=rounds[k] ? "Round "+rounds[k] : "Contest "+(k+1);
+    if(!k)return name+" · first rating";
+    const delta=ratings[k]-ratings[k-1];
+    return name+" · "+(delta>0?"+":"")+delta;
+  }
+  return {slide,details,recent,ratings,contestLabel};
 })();

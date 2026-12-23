@@ -28,6 +28,15 @@ function createSculptures(ratings) {
     }
     return points;
   }
+  // One anchor per contest, shared by the particle mesh and projected labels.
+  function ratingPoints() {
+    const values=ratings.slice(-10);
+    const low=Math.min(...values), span=Math.max(100,Math.max(...values)-low);
+    return values.map((rating,i)=>({
+      rating, x:values.length===1 ? 0 : -151+302*i/(values.length-1),
+      y:-103-165*(rating-low)/span, z:-44
+    }));
+  }
   function build(id) {
     if(id==="portrait") return portrait();
     const chalk = 1, steel = .65, dark = .025, orange = 2;
@@ -255,34 +264,61 @@ function createSculptures(ratings) {
         for(let i=0;i<3;i++) box(0,-141+i*6,0,67,3,59,dark);
         break;
       case "codeforces": {
-        // Equal contest spacing. The chart and its cue use the same last ten ratings.
-        const values=ratings.slice(-10);
-        const low=Math.min(...values), span=Math.max(100,Math.max(...values)-low);
-        box(0,-9,0,354,16,102,steel);
-        box(0,-20,0,340,6,92,chalk);
-        for(let x=-150;x<=150;x+=25) box(x,-23,0,2,2,84,dark);
-        for(let i=0;i<5;i++) {
-          const y=-70-50*i;
-          box(-166,y,32,14,4,5,chalk);
-          box(0,y,34,312,1.8,2,.35);
+        const nodes=ratingPoints();
+        const last=nodes.length-1;
+        // A topographic wire surface drops away behind the measured line.
+        // The folds only affect the terrain, never the position of a score.
+        function ridge(x,z) {
+          const u=Math.max(0,Math.min(last,(x+151)*last/302));
+          const k=Math.min(Math.floor(u),Math.max(0,last-1));
+          const t=u-k;
+          const height=-nodes[k].y*(1-t)-nodes[Math.min(k+1,last)].y*t-50;
+          const fold=12*Math.sin(x*.039+z*.036)+5*Math.cos(x*.095-z*.07);
+          const d=(z-14*Math.sin(x*.026)-10)/67;
+          const edge=Math.min(1,(186-Math.abs(x))/38);
+          return -13-(height+fold)*Math.exp(-d*d)*edge;
         }
-        box(-171,-155,32,5,270,6,chalk);
-        let previous;
-        values.forEach((rating,i)=>{
-          const x=values.length===1?0:-128+264*i/(values.length-1);
-          const y=-70-200*(rating-low)/span;
-          const last=i===values.length-1;
-          const spot=[x,y,-22];
+        partId=20;
+        for(let j=0;j<=34;j++) {
+          const z=j*5-85;
+          surface(520,()=>{
+            const x=unit()*372;
+            point(x,ridge(x,z)+unit()*1.3,z,j%6===0?chalk:steel,.55+.3*Math.cos(z*.025));
+          });
+        }
+        for(let j=0;j<=62;j++) {
+          const x=j*6-186;
+          surface(210,()=>{
+            const z=unit()*170;
+            point(x+unit(),ridge(x,z),z,steel,.51);
+          });
+        }
+        partId=0;
+        // Front and rear registration rails with graduations at the foot.
+        for(const z of [-88,88])box(0,-9,z,376,2.4,3,chalk);
+        for(const x of [-187,187])box(x,-9,0,3,2.4,176,chalk);
+        for(let i=-18;i<=18;i++)box(i*10,-9,-91,2,2,i%3===0?16:6,steel);
+        nodes.forEach(({x,y,z},i)=>{
+          const r=last>5?6:10;
           partId=0;
-          for(let j=-30;j>y+12;j-=13) box(x,j,0,3,7,3,steel);
-          box(x,-24,0,15,3,40,orange);
-          if(previous) rod(previous,spot,10,orange);
+          for(let v=-22;v>y+15;v-=11)box(x,v,z,2,5,2,steel);
+          box(x,-10,-90,9,4,15,orange);
+          if(i) {
+            const prev=nodes[i-1];
+            partId=10+i;
+            rod([prev.x,prev.y,z],[x,y,z],6.5,orange);
+          }
           partId=i+1;
-          const r=values.length>6?6:11;
-          ball(x,y,-30,r,last?orange:chalk);
-          ring(x,y,-30,r+5,3,chalk);
-          if(last) ring(x,y,-30,r+13,3,orange);
-          previous=spot;
+          ball(x,y,z-4,r,i===last?orange:chalk);
+          ring(x,y,z-5,r+5,2.2,i===last?orange:chalk);
+          if(i===last) {
+            // An inclined orbital halo distinguishes the latest result.
+            surface(900,()=>{
+              const a=random()*Math.PI*2;
+              const u=(r+20)*Math.cos(a), v=(r+20)*Math.sin(a);
+              point(x+u+unit(),y-.44*u+.35*v+unit(),z+.87*v,orange,1);
+            });
+          }
         });
         break;
       }
@@ -512,7 +548,7 @@ function createSculptures(ratings) {
     if(!cache.has(id)) cache.set(id,build(id));
     return cache.get(id);
   }
-  return {get,count,stride,cache,chartHeights};
+  return {get,count,stride,cache,chartHeights,ratingPoints};
 }
 const sculpture=createSculptures(codeforces.ratings);
 
@@ -621,6 +657,7 @@ function makeCloud() {
           const pop=hit(beats[i],.28);
           parts[i+1].z=-20*pop;
           parts[i+1].shine=1.6*pop;
+          if(i)parts[10+i].shine=hit(beats[i-1],.22);
         }
         break;
       case "worldquant":
@@ -725,6 +762,9 @@ function makeCloud() {
     const strength=pulse*smooth(Math.max(0,2*presence-1));
     const mesh=strength>0 && model!=="portrait" ? (model===from?a:b) : null;
     if(mesh)react(signal,strength);
+    // Sweep a narrow crest from the first marker to the last on the audio clock.
+    const trace=mesh && model==="codeforces";
+    const crest=trace ? -151+302*signal.time/(signal.beats.at(-1)||.24) : 0;
     const energy=(small?1.55:1)*(770-275*mix)*(1+.14*pulse);
     const base=248-235*mix;
     const heat=4*mix*(1-mix);
@@ -755,6 +795,12 @@ function makeCloud() {
         x+=part.x+part.sx*x;
         z+=part.z;
         shine=part.shine;
+        if(trace && mesh[i+5]===20) {
+          const distance=(x-crest)/48;
+          const wave=Math.max(0,1-distance*distance)*strength;
+          y-=wave*9;
+          shine=wave*1.7;
+        }
       }
       const depth=x*s+z*c;
       // The jaw turns with the head, the shoulders follow only slightly.
@@ -818,6 +864,57 @@ function makeCloud() {
     }
     ctx.putImageData(pixels,0,0);
     target.drawImage(bitmap,-320/1.36,-510/1.36,size/1.36,size/1.36);
+    const chart=from==="codeforces"?1-t:to==="codeforces"?t:0;
+    if(chart>.78) {
+      const nodes=sculpture.ratingPoints();
+      const scale=target.getTransform().a/Math.min(window.devicePixelRatio||1,2);
+      const font=Math.max(15,12/scale);
+      const orange=mix>.5?"#a53400":"#ff974f";
+      const ink=mix>.5?"#171719":"#fcfaf5";
+      const paper=mix>.5?"#f5f4ee":"#09090b";
+      const projected=nodes.map(({x,y,z,rating},i)=>{
+        if(trace)z+=parts[i+1].z;
+        const depth=x*s+z*c;
+        return {px:x*c-z*s,py:(y+191)*ct-191-depth*(st+pitch),rating};
+      });
+      let hover=-1;
+      if(!still && cursor.active && chart>.98) {
+        let closest=Math.max(26,22/scale);
+        projected.forEach(({px,py},i)=>{
+          const distance=Math.hypot(cursor.x-px,cursor.y-py);
+          if(distance<closest){closest=distance;hover=i;}
+        });
+      }
+      target.save();
+      target.globalAlpha*=smooth((chart-.78)/.22);
+      target.textAlign="center";
+      target.font="bold "+font+"px monospace";
+      projected.forEach(({px,py,rating},i)=>{
+        const last=i===nodes.length-1;
+        if(i!==hover && !last && i && nodes.length>(small?4:6))return;
+        const y=py-(last?33:26);
+        target.lineWidth=4;
+        target.strokeStyle=paper;
+        target.strokeText(String(rating),px,y);
+        target.fillStyle=last||i===hover?orange:ink;
+        target.fillText(String(rating),px,y);
+      });
+      if(hover>=0) {
+        const {px,py}=projected[hover];
+        const label=codeforces.contestLabel?.(hover) ?? String(projected[hover].rating);
+        target.font="bold "+font*.91+"px monospace";
+        const width=target.measureText(label).width+font*1.6;
+        const x=Math.min(224-width/2,Math.max(-224+width/2,px));
+        const y=py-42-1.75*font;
+        target.fillStyle=orange;
+        target.beginPath();
+        target.roundRect(x-width/2,y,width,1.7*font,font*.35);
+        target.fill();
+        target.fillStyle=paper;
+        target.fillText(label,x,y+1.13*font);
+      }
+      target.restore();
+    }
     return t;
   }
   return {render,pick};
