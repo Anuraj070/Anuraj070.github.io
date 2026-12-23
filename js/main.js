@@ -283,25 +283,6 @@ const PROJECTS = [
       "Verified DNS lookups, latency checks, and Git branch/PR workflows."
     ],
     outcome: "Public documented repository serving as the systems foundation for this portfolio’s interactive labs."
-  },
-  {
-    id: "dev-wall",
-    chapterTitle: "Dev Wall",
-    cat: "coursework",
-    categoryLabel: "Class collaboration",
-    year: "2026",
-    title: "Our Dev Wall",
-    subtitle: "First class fork, branch & merged Pull Request contribution",
-    tech: "Git · GitHub PR · JSON",
-    github: "https://github.com/Anuraj070/our-dev-wall",
-    live: "",
-    problem: "Learn how to contribute to a shared class project without overwriting a teammate’s changes.",
-    challenge: "Following exact directory conventions, valid JSON schema, and PR review etiquette.",
-    bullets: [
-      "Forked repository, created students/Anuraj/profile.json, and opened a clean Pull Request.",
-      "Established workflow habits later applied in team hackathon PRs."
-    ],
-    outcome: "My first merged pull request in a shared class repository."
   }
 ];
 
@@ -321,10 +302,10 @@ const JOURNEY = [
   },
   {
     date: "SEM 1",
-    kind: "FOUNDATIONS · GIT",
-    title: "Digital Detective & First Merged PR",
-    context: "Completed 9 independent systems missions (IPOS, CLI, OS permissions, binary/hex, networking) alongside my first class PR on our-dev-wall.",
-    contribution: "Authored mission documentation, a Python base converter, and structured student JSON PR.",
+    kind: "SYSTEMS COURSEWORK",
+    title: "The Digital Detective",
+    context: "Completed nine systems assignments covering command-line tools, file permissions, number systems and networking.",
+    contribution: "I documented each experiment and wrote a Python converter for decimal, binary and hexadecimal numbers.",
     learned: "Understanding processes, encodings, Git history, and HTTP demystifies every framework built on top.",
     certId: null,
     link: { label: "GitHub Repo ↗", href: "https://github.com/Anuraj070/digital-detective-8443" }
@@ -477,8 +458,7 @@ const workScenes = {
   ashavani: ["AshaVani", "ASHA VANI", "ASHA workers can dictate a field visit in Hindi, Kannada or English. The register extracts details and reads them back for confirmation.", "Audio pipeline", "I normalized quiet recordings before sending them for transcription. If one speech service fails, the register can switch to a second service."],
   "cashfree-sarvam": ["Cashfree × Sarvam", "VOICE AI", "Our five-person team built a voice agent for payment workflows. It passes spoken requests to the agent and reads the response aloud.", "Live demo", "Selected among 150 participants from over 2,500 registrations. We focused on keeping spoken responses fast."],
   worldquant: ["WorldQuant", "WORLDQUANT", "Which trading ideas hold up against historical data? I built a Python pipeline to backtest equity signals and compare risk, returns and trading frequency.", "Simulation results", "My pipeline logged each run so I could see why signals failed. Of 71 signals, 13 passed my filters. The best simulated Sharpe ratio was 2.17."],
-  "digital-detective": ["Digital Detective", "DETECTIVE", "I traced how a computer handles data, from individual bits to an HTTP request, across nine systems assignments.", "From CLI to browser", "My Python number converter became the interactive byte matrix in the Systems Lab."],
-  "dev-wall": ["Our Dev Wall", "DEV WALL", "Our class built a shared directory of student profiles. I added my profile as a JSON file and took it through my first merged pull request.", "Git workflow", "I forked the project, created a branch and submitted a JSON profile that followed the repository’s directory conventions."]
+  "digital-detective": ["Digital Detective", "DETECTIVE", "I traced how a computer handles data, from individual bits to an HTTP request, across nine systems assignments.", "From CLI to browser", "My Python number converter became the interactive byte matrix in the Systems Lab."]
 };
 let gallery = [];
 const track = document.getElementById("track");
@@ -724,9 +704,9 @@ const skills = [
     example:"In pull request #2, I added an isolation score to help contributors find safer files to edit."
   },
   {
-    name:"Tools", part:"I/O ports", project:"dev-wall",
+    name:"Tools", part:"I/O ports", project:"digital-detective",
     detail:"Git, GitHub, VS Code, Google Antigravity, Codex, Claude Code and the Bash terminal on macOS and Linux.",
-    example:"I forked our class repository on GitHub, added my profile on a branch and got my first pull request merged."
+    example:"I used the terminal to inspect running processes, check file permissions and test DNS lookups in Digital Detective."
   },
   {
     name:"Foundations", part:"Chipset", project:"digital-detective",

@@ -363,26 +363,6 @@ function createSculptures(ratings) {
         }
         rod([44,-105,-50],[65,-84,-50],33,steel);
         break;
-      case "dev-wall":
-        for(let j=0;j<5;j++) for(let i=0;i<3;i++){
-          partId=i+1;
-          const x=102*(i-1)+(j%2?24:-24),y=-27-j*53;
-          box(x,y,0,97,48,70,j===2&&i===1?orange:chalk);
-          box(x,y+21,-36,94,3,3,dark);
-          if(j!==2) {
-            stud(x-37,y-9,-36);
-            stud(x+37,y-9,-36);
-            box(x,y+3,-36,48,4,4,dark);
-            box(x-9,y+11,-36,30,3,4,dark);
-          }
-        }
-        for(const side of [-1,1]){
-          partId=4;
-          rod([side*66,-158,-48],[side*94,-133,-48],11,dark);
-          rod([side*94,-133,-48],[side*66,-108,-48],11,dark);
-        }
-        rod([-11,-87,-48],[18,-179,-48],12,dark);
-        break;
       case "journey":
         stand();
         partId=1;
@@ -684,14 +664,6 @@ function makeCloud() {
           parts[i+2].z=-7*scan;
         }
         parts[1].shine=hit(.17,.23);
-        break;
-      case "dev-wall":
-        for(let i=0;i<3;i++){
-          const snap=hit(beats[i],.17);
-          parts[i+1].z=-14*snap;
-          parts[i+1].y=-5*snap;
-        }
-        parts[4].shine=hit(.235);
         break;
       case "journey":
         // Let the trophy resonate around its stem, leaving the stand fixed.

@@ -309,15 +309,6 @@ const readSoundPulse = (() => {
       tone(220, 0, .21, .07, 1320);
       strike(987.76, .17, .112);
     },
-    "dev-wall"() {
-      // Three blocks lock into place, ending on the central code tile.
-      [370, 294, 185].forEach((hz, i) => {
-        const delay = beat(i * .104);
-        texture(3100, 850, delay, .086, .003, .32, .75);
-        tone(hz, delay, .145, .165, hz * .67);
-      });
-      strike(740, .235, .063);
-    },
     journey() {
       // A mallet taps the trophy, exciting several metallic overtones.
       texture(3100, 1300, 0, .048, .003, .22);
