@@ -146,7 +146,8 @@ const PROJECTS = [
     title: "WorldQuant BRAIN Research Pipeline",
     subtitle: "Testing equity signals against historical market data",
     tech: "Python · REST API · JSONL Logging",
-    github: "",
+    github: "https://github.com/Anuraj070/worldquant-research",
+    sourceLabel: "GitHub research",
     live: "",
     problem: "Testing one signal at a time made it hard to compare results across runs or see why a candidate failed.",
     challenge: "A high Sharpe ratio alone can hide frequent trading or steep losses. I wanted to review turnover and drawdown alongside returns.",
@@ -253,7 +254,8 @@ const PROJECTS = [
     title: "Cashfree × Sarvam AI Buildathon",
     subtitle: "Voice AI agent demo · Selected among 150 from 2,500+ registrants",
     tech: "Sarvam Voice AI · Cashfree Track",
-    github: "",
+    github: "https://github.com/Anuraj070/cashfree-sarvam-voice-agent",
+    sourceLabel: "GitHub write-up",
     live: "",
     problem: "Explore how real-time conversational Voice AI can streamline user interactions around Cashfree payment workflows.",
     challenge: "Coordinating live speech latency, agent reliability, and a crisp team demo inside strict hackathon time limits.",
@@ -338,7 +340,7 @@ const JOURNEY = [
     contribution: "Co-built and demoed a unique Voice AI relay agent integrating Sarvam Voice AI around Cashfree workflows.",
     learned: "Did not win — came away with sharper instinct for real-time voice latency, MVP scoping, and live pitching.",
     certId: "cashfree",
-    link: null
+    link: { label: "GitHub write-up ↗", href: PROJECTS.find(p => p.id === "cashfree-sarvam").github }
   },
   {
     date: "DEC 5, 2026",
