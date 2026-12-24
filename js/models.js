@@ -886,7 +886,37 @@ function makeCloud() {
   keyCodes.set(" ",keyId(5,7));
   const shifted={"(":"9",")":"0",":":";",">":"."};
   const lights=new Float32Array(90);
-  let lastStroke=-1;
+  // KeyboardEvent.code follows the physical position, including shifted symbols.
+  const physicalKeys=new Map();
+  for(const [symbol,id] of keyCodes){
+    if(/[a-z]/.test(symbol)) physicalKeys.set("Key"+symbol.toUpperCase(),id);
+    if(/[0-9]/.test(symbol)) physicalKeys.set("Digit"+symbol,id);
+  }
+  const extraKeys=[
+    [1,0,"Backquote"],[1,11,"Minus","Equal","Backspace"],
+    [2,11,"BracketLeft","BracketRight","Backslash"],
+    [3,10,"Semicolon","Quote","Enter"],
+    [4,8,"Comma","Period","Slash"],[5,7,"Space"]
+  ];
+  for(const [row,start,...codes] of extraKeys){
+    codes.forEach((code,i)=>physicalKeys.set(code,keyId(row,start+i)));
+  }
+  const manualLights=new Float64Array(lights.length);
+  let resumeAt=0, lastStroke=-1, pausedAt=0;
+  const strengthAt=age=>1-smooth(Math.min(1,Math.max(0,(age-65)/120)));
+  function pressKey(code,shift){
+    const id=physicalKeys.get(code);
+    if(id===undefined)return false;
+    const now=performance.now();
+    const continuing=now<resumeAt;
+    manualLights[id-keyBase]=now+185;
+    if(shift)manualLights[keyId(4,0)-keyBase]=now+185;
+    resumeAt=now+1500;
+    pausedAt=typingTime;
+    // The sound handler only needs a tap, never the user's typed content.
+    window.dispatchEvent(new CustomEvent("workstationkey",{detail:{manual:true}}));
+    return continuing ? "continue" : "start";
+  }
   const lines=[
     {x:-185,y:-312,width:10.24,start:0},
     {x:-166,y:-297,width:9.63,start:1470},
@@ -904,9 +934,9 @@ function makeCloud() {
       for(let n=letters;n>0;n--){
         const stroke=line.start+n*96;
         const age=time-stroke;
-        if(age>=185)break;
+        if(age>=185 || ms-age<=pausedAt)break;
         const ch=text[n-1], key=keyCodes.get(shifted[ch] || ch);
-        const strength=1-smooth(Math.max(0,(age-65)/120));
+        const strength=strengthAt(age);
         lights[key-keyBase]=Math.max(lights[key-keyBase],strength);
         if(shifted[ch]) lights[keyId(4,0)-keyBase]=Math.max(lights[keyId(4,0)-keyBase],strength*.85);
         if(n===letters && age<96 && stroke!==lastStroke){
@@ -923,7 +953,7 @@ function makeCloud() {
 
   // Hold the current glyphs and candle positions during a morph. Resume
   // from that same frame on return, even after a long stay in another scene.
-  let deskTime=0, previousClock;
+  let deskTime=0, typingTime=0, previousClock;
   function render(target,from,to,progress,yaw,clock,mix,small,still,cursor,signal) {
     const a=get(from);
     rgba.fill(0);
@@ -940,12 +970,26 @@ function makeCloud() {
     }
     const intro=from==="workstation"?1-t:0;
     const motion=still?0:1;
+    const now=performance.now();
+    const manual=intro===1 && now<resumeAt;
     if(!still && intro===1 && previousClock!==undefined){
-      deskTime+=Math.min(100,Math.max(0,clock-previousClock));
+      const dt=Math.min(100,Math.max(0,clock-previousClock));
+      deskTime+=dt;
+      if(!manual){
+        // Skip the idle hold when the entire snippet has already appeared.
+        if(resumeAt && typingTime%7500>=3420)typingTime+=7500-typingTime%7500;
+        resumeAt=0;
+        typingTime+=dt;
+      }
     }
     previousClock=clock;
     if(intro)updateTape(still?1100:deskTime);
-    const caret=intro ? typeCode(still?3500:deskTime,!still && intro===1) : null;
+    const caret=intro ? typeCode(still?3500:typingTime,!still && intro===1 && !manual) : null;
+    if(manual){
+      for(let k=0;k<lights.length;k++){
+        if(manualLights[k]>now)lights[k]=still ? 1 : strengthAt(now+185-manualLights[k]);
+      }
+    }
     const angle=yaw+motion*cursor.turn*(1-.6*intro);
     const tilt=motion*cursor.tilt;
     const c=Math.cos(angle), s=Math.sin(angle), pitch=.255+.155*intro;
@@ -1006,7 +1050,7 @@ function makeCloud() {
         const press=lights[id-keyBase];
         keyLight=press*(1-f);
         ink+=press*(1-ink);
-        y+=2.8*press*(1-f);
+        if(!still)y+=2.8*press*(1-f);
       }else if(id>=4 && id<=7){
         const bar=candles[Math.round((a[i]+114)/12)];
         let liveY;
@@ -1143,5 +1187,5 @@ function makeCloud() {
     }
     return t;
   }
-  return {render,pick};
+  return {render,pick,pressKey};
 }

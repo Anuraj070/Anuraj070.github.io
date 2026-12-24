@@ -278,6 +278,25 @@
         palette();
       }
     });
+    // Respond only on the settled intro. Leave navigation, shortcuts, form
+    // controls and modal dialogs entirely under the browser's control.
+    window.addEventListener("keydown",event=>{
+      if(scene?.index!==0 || lastMorph!==0 || scene.progress>.16 ||
+         event.defaultPrevented || event.isComposing || event.ctrlKey ||
+         event.metaKey || event.altKey || document.hidden ||
+         document.getElementById("main").inert || !document.getElementById("mobileDrawer").hidden)return;
+      const target=event.target;
+      if(target.isContentEditable || target.closest("input,textarea,select,[role=textbox]"))return;
+      if((event.code==="Space" || event.code==="Enter") && target.closest("button,a,[role=button],summary"))return;
+      const action=cloud.pressKey(event.code,event.shiftKey);
+      if(!action)return;
+      // Preserve normal Space scrolling unless typing a multi-word sequence.
+      if(action==="continue" && event.code==="Space" && !event.shiftKey)event.preventDefault();
+      if(motion.matches){
+        paint();
+        setTimeout(()=>{if(motion.matches && scene.index===0)paint();},190);
+      }
+    });
     let hovered=-1;
     function componentEvent(index,event) {
       const detail={index,commit:event?.type==="click",x:event?.clientX,y:event?.clientY};

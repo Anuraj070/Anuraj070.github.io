@@ -75,8 +75,8 @@ const readSoundPulse = (() => {
 
   let keyTaps, tapIndex=0;
   // Two dry 80 ms recordings share a buffer and the existing master gain.
-  window.addEventListener("workstationkey",()=>{
-    if(!keyTaps || !ready() || !volume.valueAsNumber || reduced.matches ||
+  window.addEventListener("workstationkey",({detail})=>{
+    if(!keyTaps || !ready() || !volume.valueAsNumber || (reduced.matches && !detail?.manual) ||
        frame?.target!=="workstation" || document.getElementById("main").inert)return;
     const voice=audio.createBufferSource();
     const gain=audio.createGain();
