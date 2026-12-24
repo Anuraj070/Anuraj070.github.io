@@ -4,6 +4,10 @@ function createSculptures(ratings) {
   const cache = new Map();
   const chartHeights=[56,104,76,162,126,196,248];
   const count = 144000;
+  const snippet=["def score(x):","return x.mean()",">>>"];
+  // IDs 1–10 are the floating panels, candles and cursor.
+  const keyBase=11;
+  const keyId=(row,column)=>keyBase+row*15+column;
   // Position, luminance, material and independently moving part.
   const stride = 6;
   function spread(x) {
@@ -152,10 +156,13 @@ function createSculptures(ratings) {
         for(let row=0;row<6;row++){
           for(let k=0;k<15;k++){
             if(row===5 && k>=5 && k<=9)continue;
-            box((k-7)*17,-69,30-row*17,14,5,13,row===0&&k===0?orange:chalk);
+            partId=keyId(row,k);
+            box((k-7)*17,-69,30-row*17,14,5,13,chalk);
           }
         }
+        partId=keyId(5,7);
         box(0,-69,-55,82,5,13,chalk);
+        partId=0;
         box(0,-67,-96,91,2,51,steel);
         box(0,-69,-96,87,2,47,.36);
 
@@ -176,11 +183,11 @@ function createSculptures(ratings) {
           });
         }
         partId=1;
-        code("def score(x):",-185,-321,-8,17,chalk);
+        code(snippet[0],-185,-321,-8,17,chalk);
         partId=8;
-        code("return x.mean()",-166,-306,-8,16,orange);
+        code(snippet[1],-166,-306,-8,16,orange);
         partId=9;
-        code(">>>",-185,-282,-8,16,steel);
+        code(snippet[2],-185,-282,-8,16,steel);
         partId=10;
         box(-145,-273,-8,2.4,14,1,orange);
         partId=2;
@@ -637,7 +644,7 @@ function createSculptures(ratings) {
     if(!cache.has(id)) cache.set(id,build(id));
     return cache.get(id);
   }
-  return {get,count,stride,cache,chartHeights,ratingPoints};
+  return {get,count,stride,cache,chartHeights,ratingPoints,snippet,keyBase,keyId};
 }
 const sculpture=createSculptures(codeforces.ratings);
 
@@ -871,16 +878,42 @@ function makeCloud() {
   }
 
   // Type both Python lines, then hold at the prompt before starting over.
+  const {snippet,keyId,keyBase}=sculpture;
+  const keyCodes=new Map();
+  for(const [row,letters] of [[1,"1234567890"],[2,"qwertyuiop"],[3,"asdfghjkl;"],[4,"zxcvbnm,."]]){
+    [...letters].forEach((letter,i)=>keyCodes.set(letter,keyId(row,i+1)));
+  }
+  keyCodes.set(" ",keyId(5,7));
+  const shifted={"(":"9",")":"0",":":";",">":"."};
+  const lights=new Float32Array(90);
+  let lastStroke=-1;
   const lines=[
-    {x:-185,y:-312,width:10.24,length:13,start:0},
-    {x:-166,y:-297,width:9.63,length:15,start:1470},
-    {x:-185,y:-273,width:9.63,length:3,start:3120}
+    {x:-185,y:-312,width:10.24,start:0},
+    {x:-166,y:-297,width:9.63,start:1470},
+    {x:-185,y:-273,width:9.63,start:3120}
   ];
-  function typeCode(ms){
+  function typeCode(ms,animate){
     const time=ms%7500;
-    for(const line of lines){
-      const letters=Math.max(0,Math.min(line.length,Math.floor((time-line.start)/96)));
+    // Use the same frame and clock for glyph reveal, key travel and sound.
+    lights.fill(0);
+    for(let i=0;i<lines.length;i++){
+      const line=lines[i], text=snippet[i];
+      const letters=Math.max(0,Math.min(text.length,Math.floor((time-line.start)/96)));
       line.end=line.x+letters*line.width;
+      if(!animate || !letters)continue;
+      for(let n=letters;n>0;n--){
+        const stroke=line.start+n*96;
+        const age=time-stroke;
+        if(age>=185)break;
+        const ch=text[n-1], key=keyCodes.get(shifted[ch] || ch);
+        const strength=1-smooth(Math.max(0,(age-65)/120));
+        lights[key-keyBase]=Math.max(lights[key-keyBase],strength);
+        if(shifted[ch]) lights[keyId(4,0)-keyBase]=Math.max(lights[keyId(4,0)-keyBase],strength*.85);
+        if(n===letters && age<96 && stroke!==lastStroke){
+          lastStroke=stroke;
+          window.dispatchEvent(new CustomEvent("workstationkey",{detail:{key}}));
+        }
+      }
     }
     const active=time<1470?lines[0]:time<3120?lines[1]:lines[2];
     return {x:active.end+(time>3420?9:1),y:active.y,
@@ -912,7 +945,7 @@ function makeCloud() {
     }
     previousClock=clock;
     if(intro)updateTape(still?1100:deskTime);
-    const caret=intro ? typeCode(still?3500:deskTime) : null;
+    const caret=intro ? typeCode(still?3500:deskTime,!still && intro===1) : null;
     const angle=yaw+motion*cursor.turn*(1-.6*intro);
     const tilt=motion*cursor.tilt;
     const c=Math.cos(angle), s=Math.sin(angle), pitch=.255+.155*intro;
@@ -968,8 +1001,13 @@ function makeCloud() {
       // Modify only the workstation endpoint. At the end of the morph every
       // particle has exactly the position and opacity of the next model.
       const id=intro ? a[i+5] : 0;
-      let visibility=1, ink=a[i+4];
-      if(id>=4 && id<=7){
+      let visibility=1, ink=a[i+4], keyLight=0;
+      if(id>=keyBase){
+        const press=lights[id-keyBase];
+        keyLight=press*(1-f);
+        ink+=press*(1-ink);
+        y+=2.8*press*(1-f);
+      }else if(id>=4 && id<=7){
         const bar=candles[Math.round((a[i]+114)/12)];
         let liveY;
         if(id===4) liveY=bar.y+(a[i+1]+160)*bar.body/14;
@@ -990,7 +1028,8 @@ function makeCloud() {
       }
       let shine=0;
       if(mesh){
-        const part=parts[model==="workstation" && mesh[i+5]>=8 ? 1 : mesh[i+5]];
+        const tag=mesh[i+5];
+        const part=parts[model==="workstation" && tag>=8 ? (tag>=keyBase ? 0 : 1) : tag];
         y+=part.y+part.sy*y+part.slope*x;
         x+=part.x+part.sx*x;
         z+=part.z;
@@ -1003,7 +1042,7 @@ function makeCloud() {
         }
       }
       const depth=x*s+z*c;
-      if(id && (id<4 || id>=8)) y+=id===2 ? -floatY : floatY;
+      if(id && (id<4 || (id>=8 && id<keyBase))) y+=id===2 ? -floatY : floatY;
       x=x*c-z*s;
       y+=(y+191)*(ct-1)-depth*st-pitch*depth;
       if(boardPickable){
@@ -1041,8 +1080,8 @@ function makeCloud() {
       const luminance=(a[i+3]+(b[i+3]-a[i+3])*f)*lightShift;
       const opacity=(visibility+(1-visibility)*f)*energy*.34*(luminance+.23*swell+.16*accent+glow*.17+shine*.29);
       const r=base+(7+180*mix)*accent+110*heat;
-      const g=base+(-122+169*mix)*accent-58*heat;
-      const blue=base-214*(1-mix)*accent-125*heat;
+      const g=base+(-122+169*mix)*accent-58*heat-32*keyLight;
+      const blue=base-214*(1-mix)*accent-125*heat-32*keyLight;
       const dx=u-(u|0), dy=v-(v|0);
       splat(p,r,g,blue,opacity*(1-dx)*(1-dy));
       splat(p+4,r,g,blue,opacity*dx*(1-dy));

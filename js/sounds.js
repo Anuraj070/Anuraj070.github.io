@@ -1,4 +1,4 @@
-// Short, locally synthesized cues. No audio context until the visitor opts in.
+// Short local cues and sampled keystrokes. No audio context until the visitor opts in.
 const readSoundPulse = (() => {
   const toggle = document.getElementById("soundBtn");
   const volume = document.getElementById("soundVolume");
@@ -73,8 +73,28 @@ const readSoundPulse = (() => {
   }
   reduced.addEventListener("change", resetMeter);
 
+  let keyTaps, tapIndex=0;
+  // Two dry 80 ms recordings share a buffer and the existing master gain.
+  window.addEventListener("workstationkey",()=>{
+    if(!keyTaps || !ready() || !volume.valueAsNumber || reduced.matches ||
+       frame?.target!=="workstation" || document.getElementById("main").inert)return;
+    const voice=audio.createBufferSource();
+    const gain=audio.createGain();
+    voice.buffer=keyTaps;
+    gain.gain.value=.15;
+    voice.connect(gain).connect(output);
+    const now=audio.currentTime;
+    voice.start(now,(tapIndex++%2)*.08,.08);
+    meterThrough(now+.08);
+  });
+
   function init() {
     audio = new Context({latencyHint:"interactive"});
+    fetch("./assets/key-taps.wav")
+      .then(response=>response.arrayBuffer())
+      .then(bytes=>audio.decodeAudioData(bytes))
+      .then(buffer=>{keyTaps=buffer;})
+      .catch(()=>{}); // An unavailable sample should not mute the other effects.
     output = audio.createGain();
     output.gain.value = 0;
     output.connect(audio.destination);
