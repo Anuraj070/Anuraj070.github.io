@@ -273,11 +273,20 @@
         warmUp(detail.ids);
       }
       if(changed) {
+        if(scene.index!==0)cloud.clearTyped();
         clearComponent();
         changedAt=performance.now();
         palette();
       }
     });
+    let idlePaint;
+    function clearTyping(){
+      clearTimeout(idlePaint);
+      cloud.clearTyped();
+      if(motion.matches && scene?.index===0)paint();
+    }
+    window.addEventListener("blur",clearTyping);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTyping();});
     // Respond only on the settled intro. Leave navigation, shortcuts, form
     // controls and modal dialogs entirely under the browser's control.
     window.addEventListener("keydown",event=>{
@@ -288,11 +297,14 @@
       const target=event.target;
       if(target.isContentEditable || target.closest("input,textarea,select,[role=textbox]"))return;
       if((event.code==="Space" || event.code==="Enter") && target.closest("button,a,[role=button],summary"))return;
-      const action=cloud.pressKey(event.code,event.shiftKey);
+      const action=cloud.pressKey(event.code,event.shiftKey,event.key);
       if(!action)return;
+
       // Preserve normal Space scrolling unless typing a multi-word sequence.
       if(action==="continue" && event.code==="Space" && !event.shiftKey)event.preventDefault();
       if(motion.matches){
+        clearTimeout(idlePaint);
+        idlePaint=setTimeout(()=>{if(motion.matches && scene.index===0)paint();},1510);
         paint();
         setTimeout(()=>{if(motion.matches && scene.index===0)paint();},190);
       }

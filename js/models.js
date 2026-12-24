@@ -904,12 +904,64 @@ function makeCloud() {
   const manualLights=new Float64Array(lights.length);
   let resumeAt=0, lastStroke=-1, pausedAt=0;
   const strengthAt=age=>1-smooth(Math.min(1,Math.max(0,(age-65)/120)));
-  function pressKey(code,shift){
+  // Keep only the visible two rows in memory. Sample their ink on each edit,
+  // then let the existing 3D glyph particles carry it through the scene.
+  const typed=[], columns=17;
+  let glyphMask, typedPixels=[], typedCaret;
+  function clearTyped(){
+    typed.length=0;
+    typedPixels=[];
+    typedCaret=null;
+    manualLights.fill(0);
+    resumeAt=0;
+  }
+  function editText(key){
+    if(key==="Backspace")typed.pop();
+    else typed.push(key==="Enter" ? "\n" : key);
+    let row=0,col=0,firstBreak=0;
+    for(let i=0;i<typed.length;i++){
+      if(typed[i]==="\n" || col===columns){
+        if(!row)firstBreak=i+Number(typed[i]==="\n");
+        row++;
+        col=0;
+      }
+      if(typed[i]!=="\n")col++;
+    }
+    if(row>1){
+      typed.splice(0,firstBreak);
+      row--;
+    }
+    if(!glyphMask){
+      const canvas=document.createElement("canvas");
+      canvas.width=540;
+      canvas.height=136;
+      glyphMask=canvas.getContext("2d",{willReadFrequently:true});
+      glyphMask.font="bold 48px monospace";
+    }
+    const pen=glyphMask;
+    pen.clearRect(0,0,540,136);
+    let x=0,y=48;
+    for(const ch of typed){
+      if(ch==="\n" || x===columns){
+        x=0;
+        y+=66;
+      }
+      if(ch!=="\n")pen.fillText(ch,30*x++,y,30);
+    }
+    const pixels=pen.getImageData(0,0,540,136).data;
+    pen.clearRect(0,0,540,136);
+    typedPixels=[];
+    for(let i=3;i<pixels.length;i+=4)if(pixels[i]>90)typedPixels.push(i>>2);
+    typedCaret={x:-184+col*10,y:-313+row*22,blink:true,opacity:1};
+  }
+  function pressKey(code,shift,key){
+    if(key!=="Backspace" && key!=="Enter" && [...key].length!==1)return false;
     const id=physicalKeys.get(code);
-    if(id===undefined)return false;
     const now=performance.now();
     const continuing=now<resumeAt;
-    manualLights[id-keyBase]=now+185;
+    if(!continuing)clearTyped();
+    editText(key);
+    if(id!==undefined)manualLights[id-keyBase]=now+185;
     if(shift)manualLights[keyId(4,0)-keyBase]=now+185;
     resumeAt=now+1500;
     pausedAt=typingTime;
@@ -971,21 +1023,21 @@ function makeCloud() {
     const intro=from==="workstation"?1-t:0;
     const motion=still?0:1;
     const now=performance.now();
-    const manual=intro===1 && now<resumeAt;
+    if(resumeAt && now>=resumeAt){
+      if(typingTime%7500>=3420)typingTime+=7500-typingTime%7500;
+      clearTyped();
+    }
+    const manual=intro>0 && now<resumeAt;
     if(!still && intro===1 && previousClock!==undefined){
       const dt=Math.min(100,Math.max(0,clock-previousClock));
       deskTime+=dt;
-      if(!manual){
-        // Skip the idle hold when the entire snippet has already appeared.
-        if(resumeAt && typingTime%7500>=3420)typingTime+=7500-typingTime%7500;
-        resumeAt=0;
-        typingTime+=dt;
-      }
+      if(!manual)typingTime+=dt;
     }
     previousClock=clock;
     if(intro)updateTape(still?1100:deskTime);
-    const caret=intro ? typeCode(still?3500:typingTime,!still && intro===1 && !manual) : null;
+    const caret=manual ? typedCaret : intro ? typeCode(still?3500:typingTime,!still && intro===1) : null;
     if(manual){
+      lights.fill(0);
       for(let k=0;k<lights.length;k++){
         if(manualLights[k]>now)lights[k]=still ? 1 : strengthAt(now+185-manualLights[k]);
       }
@@ -1024,6 +1076,7 @@ function makeCloud() {
     const settle=Math.exp(-cursor.dt*8);
     const dragX=Math.max(-9,Math.min(9,cursor.dx*.48));
     const dragY=Math.max(-9,Math.min(9,cursor.dy*.48));
+    let typedSample=0;
     for(let k=0;k<amount;k++) {
       const slot=small?Math.floor(k*count/amount):k;
       const i=slot*stride;
@@ -1067,8 +1120,20 @@ function makeCloud() {
         y+=(caret.y+273)*(1-f);
         visibility=still || caret.blink ? caret.opacity : 0;
       }else if(id===1 || id===8 || id===9){
-        const line=lines[id===1?0:id-7];
-        visibility=a[i]<line.end ? caret.opacity : 0;
+        if(manual){
+          if(typedPixels.length){
+            // Even coverage at both desktop and mobile particle counts.
+            typedSample=(typedSample+.61803398875)%1;
+            const pixel=typedPixels[Math.floor(typedSample*typedPixels.length)];
+            const py=Math.floor(pixel/540);
+            x+=(-185+(pixel%540)/3-a[i])*(1-f);
+            y+=(-323+py/3-a[i+1])*(1-f);
+            ink=py>=66 ? 1 : 0;
+          }else visibility=0;
+        }else{
+          const line=lines[id===1?0:id-7];
+          visibility=a[i]<line.end ? caret.opacity : 0;
+        }
       }
       let shine=0;
       if(mesh){
@@ -1187,5 +1252,5 @@ function makeCloud() {
     }
     return t;
   }
-  return {render,pick,pressKey};
+  return {render,pick,pressKey,clearTyped};
 }
