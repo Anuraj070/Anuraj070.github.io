@@ -1,5 +1,5 @@
 // One spatially ordered point set per model. The same index follows a
-// continuous path through every shape, including the portrait.
+// continuous path through every shape, including the workstation.
 function createSculptures(ratings) {
   const cache = new Map();
   const chartHeights=[56,104,76,162,126,196,248];
@@ -12,22 +12,6 @@ function createSculptures(ratings) {
     x = (x | x << 2) & 0x33333333;
     return (x | x << 1) & 0x55555555;
   }
-  // The original smiling portrait uses the same spatial order as the gallery.
-  function portrait() {
-    const bytes=Uint8Array.from(atob(portraitVertices),c=>c.charCodeAt(0));
-    const view=new DataView(bytes.buffer);
-    if(bytes.length!==count*6) throw new Error("Unexpected portrait vertex count");
-    const points=new Float32Array(count*stride);
-    for(let i=0;i<count;i++){
-      const offset=i*6;
-      const k=i*stride;
-      points[k]=view.getInt16(offset,true)/64;
-      points[k+1]=view.getInt16(offset+2,true)/64;
-      points[k+2]=view.getInt8(offset+4);
-      points[k+3]=view.getUint8(offset+5)/255;
-    }
-    return points;
-  }
   // One anchor per contest, shared by the particle mesh and projected labels.
   function ratingPoints() {
     const values=ratings.slice(-10);
@@ -38,7 +22,6 @@ function createSculptures(ratings) {
     }));
   }
   function build(id) {
-    if(id==="portrait") return portrait();
     const chalk = 1, steel = .65, dark = .025, orange = 2;
     const candidates = [];
     let area = 0, seed = 71;
@@ -132,6 +115,84 @@ function createSculptures(ratings) {
       corners.forEach((a,i)=>rod(a,corners[(i+1)%10],4,color));
     }
     switch(id) {
+      case "workstation": {
+        // The screen and the keyboard share a hinge. Keep the display hollow
+        // so the fine plot and glyphs retain contrast on both paper and ink.
+        const rail=(x,y,z,w,h,thickness,color)=>{
+          const corners=[ [x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z] ];
+          corners.forEach((p,i)=>rod(p,corners[(i+1)%4],thickness,color));
+        };
+        rail(-137,-244,48,274,174,9,chalk);
+        rail(-130,-236,43,260,155,2,steel);
+        box(0,-76,46,267,10,8,steel);
+        box(0,-240,41,26,4,4,dark);
+        ball(0,-240,37,1.9,orange);
+        // Terminal header and a price chart with volume below each candle.
+        for(let k=0;k<3;k++)ball(-119+k*9,-227,39,2.7,k===0?orange:steel);
+        box(0,-218,40,258,1.3,1,steel);
+        for(let j=0;j<4;j++){
+          for(let x=-119;x<116;x+=9)box(x,-201+j*24,41,4,1,1,.42);
+        }
+        const prices=[10,22,16,24,39,27,31,49,54,43,48,35,26,44,54,68,57,63,79,74,88];
+        for(let k=1;k<prices.length;k++){
+          const x=-126+12*k, a=prices[k-1], b=prices[k];
+          const ink=b>a?orange:chalk;
+          const y=-119-(a+b)/2;
+          const height=Math.abs(a-b);
+          box(x,y,35,7,height,3,ink);
+          box(x,y,36,1.6,height+9+(k%3)*3,1,ink);
+          const volume=5+(k*13%17);
+          box(x,-88-volume/2,39,7,volume,2,b>a?steel:.42);
+        }
+
+        // Brushed deck, individual keys, trackpad, recessed front lip and ports.
+        box(0,-61,-38,288,10,184,.36);
+        box(0,-59,-130,288,6,3,chalk);
+        box(0,-62,-132,54,4,2,dark);
+        for(let k=0;k<3;k++)box(145,-61,24-18*k,2,4,10,dark);
+        for(let row=0;row<6;row++){
+          for(let k=0;k<15;k++){
+            if(row===5 && k>=5 && k<=9)continue;
+            box((k-7)*17,-69,30-row*17,14,5,13,row===0&&k===0?orange:chalk);
+          }
+        }
+        box(0,-69,-55,82,5,13,chalk);
+        box(0,-67,-96,91,2,51,steel);
+        box(0,-69,-96,87,2,47,.36);
+
+        // Sample real monospace glyphs once into the same 3D point cloud.
+        function code(text,x,y,z,size,color){
+          const glyphs=typeof OffscreenCanvas==="function" ? new OffscreenCanvas(512,72) : document.createElement("canvas");
+          glyphs.width=512; glyphs.height=72;
+          const pen=glyphs.getContext("2d");
+          pen.font="bold "+(size*3)+"px monospace";
+          pen.fillText(text,0,size*3);
+          const mask=pen.getImageData(0,0,512,72).data;
+          const lit=[];
+          for(let i=0;i<mask.length;i+=4)if(mask[i+3]>98) lit.push(i/4);
+          if(!lit.length)return;
+          surface(lit.length/6,()=>{
+            const p=lit[Math.floor(random()*lit.length)];
+            point(x+(p%512)/3,y+(p>>9)/3,z+unit(),color,1);
+          });
+        }
+        partId=1;
+        code("def score(x):",-185,-321,-8,17,chalk);
+        code("return x.mean()",-166,-306,-8,16,orange);
+        code(">>> _",-185,-282,-8,16,steel);
+        partId=2;
+        const line=[[45,-289,36],[67,-310,36],[91,-302,36],[115,-331,36],[137,-322,36],[164,-354,36]];
+        line.forEach((p,i)=>{
+          if(i)rod(line[i-1],p,3.4,orange);
+          ball(...p,4.6,orange);
+          const height=-271-p[1]-10;
+          if(height>0)box(p[0],-271-height/2,38,9,height,3,steel);
+        });
+        partId=3;
+        code("</>",-174,-172,-68,21,orange);
+        break;
+      }
+
       case "repomind": {
         const core=[0,-149,0];
         for (let i=0;i<7;i++){
@@ -645,6 +706,11 @@ function makeCloud() {
       parts[id].y=-pivot*amount;
     }
     switch(model) {
+      case "workstation":
+        parts[1].shine=hit(.04,.22);
+        parts[2].shine=hit(.112,.26);
+        parts[3].shine=hit(.184,.22);
+        break;
       case "repomind":
         // Send the central pulse down each spoke in note order.
         for(let i=0;i<8;i++){
@@ -771,25 +837,23 @@ function makeCloud() {
       for(let j=0;j<highlights.length;j++)
         highlights[j]+=((j===selected?1:0)-highlights[j])*ease;
     }
-    const likeness=from==="portrait"?1-t:0;
-    // Only scroll moves the portrait. Restore interaction as RepoMind settles.
-    const motion=still?0:smooth(Math.max(0,1-4*likeness));
-    const angle=yaw*(1-likeness)+motion*cursor.turn;
+    const intro=from==="workstation"?1-t:0;
+    const motion=still?0:1;
+    const angle=yaw+motion*cursor.turn*(1-.6*intro);
     const tilt=motion*cursor.tilt;
-    const c=Math.cos(angle), s=Math.sin(angle), pitch=.255*(1-likeness);
+    const c=Math.cos(angle), s=Math.sin(angle), pitch=.255+.155*intro;
+    const floatY=motion*intro*5*Math.sin(clock*.00155);
     const ct=Math.cos(tilt), st=Math.sin(tilt);
     const swell=4*t*(1-t);
     const tick=Math.floor(clock*.082);
     const amount=small?66000:count;
-    // Fade in only as the first project resolves. Keep the portrait, stage
-    // and lettering fixed, even when the hero cue or UI sounds are playing.
     const pulse=signal ? motion*signal.level : 0;
     // A sound belongs to one endpoint. Fade its movement out before
     // particles lose their part identities in the middle of a morph.
     const model=signal && signal.model;
     const presence=model===from ? 1-t : model===to ? t : 0;
     const strength=pulse*smooth(Math.max(0,2*presence-1));
-    const mesh=strength>0 && model!=="portrait" ? (model===from?a:b) : null;
+    const mesh=strength>0 ? (model===from?a:b) : null;
     if(mesh)react(signal,strength);
     // Sweep a narrow crest from the first marker to the last on the audio clock.
     const trace=mesh && model==="codeforces";
@@ -842,10 +906,9 @@ function makeCloud() {
         }
       }
       const depth=x*s+z*c;
-      // The jaw turns with the head, the shoulders follow only slightly.
-      const head=1-likeness* Math.min(.87,Math.max(0,(y+102)/98));
-      x+=(x*(c-1)-z*s)*head;
-      y+=((y+191)*(ct-1)-depth*st)*head-pitch*depth;
+      if(intro && a[i+5]) y+=a[i+5]===2 ? -floatY : floatY;
+      x=x*c-z*s;
+      y+=(y+191)*(ct-1)-depth*st-pitch*depth;
       if(boardPickable){
         const tag=t===0?a[i+4]:b[i+4];
         if(tag>=2)contacts[Math.floor(510+y*1.36)*size+Math.floor(320+x*1.36)]=tag;
@@ -877,24 +940,12 @@ function makeCloud() {
       const material=endAccent*f+startAccent*(1-f);
       const tint=material+(1-2*material)*glow*.68;
       const accent=tint+(1-tint)*Math.min(1,shine)*.72;
-      const tone=a[i+3];
-      let start=tone;
-      if(from==="portrait") {
-        // Reverse the tonal response on paper so the eyes and hair stay dark.
-        const highlight=.03+.34*tone+.38*tone*tone;
-        const shadow=.026+1.4*Math.max(0,1-1.23*tone)**2;
-        start=highlight+(shadow-highlight)*mix;
-      }
-      const lightShift=1+(1-likeness)*.22*(s+.31)*x/135;
-      const luminance=(start+(b[i+3]-start)*f)*lightShift;
-
-      const weight=.34*(1-likeness)+likeness/3;
-      const opacity=energy*weight*(luminance+.23*swell+.16*accent+glow*.17+shine*.29);
-      // Warm highlights and copper shadows for the introduction only.
-      const warmth=likeness*(1-mix);
-      const r=base+(7+180*mix)*accent+110*heat+likeness*(7+139*mix);
-      const g=base+(-122+169*mix)*accent-58*heat-warmth*(143-121*tone)+likeness*mix*28;
-      const blue=base-214*(1-mix)*accent-125*heat-warmth*(214-160*tone);
+      const lightShift=1+.22*(s+.31)*x/135;
+      const luminance=(a[i+3]+(b[i+3]-a[i+3])*f)*lightShift;
+      const opacity=energy*.34*(luminance+.23*swell+.16*accent+glow*.17+shine*.29);
+      const r=base+(7+180*mix)*accent+110*heat;
+      const g=base+(-122+169*mix)*accent-58*heat;
+      const blue=base-214*(1-mix)*accent-125*heat;
       const dx=u-(u|0), dy=v-(v|0);
       splat(p,r,g,blue,opacity*(1-dx)*(1-dy));
       splat(p+4,r,g,blue,opacity*dx*(1-dy));

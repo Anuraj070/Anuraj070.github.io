@@ -248,8 +248,8 @@ const readSoundPulse = (() => {
 
   // Use the model ID, since filtering the gallery changes project positions.
   const sceneCues = {
-    portrait() {
-      // A soft chord under two glints from the portrait's orbiting stars.
+    workstation() {
+      // A soft chord under two glints from the floating charts.
       tone(146.83, 0, .41, .16);
       tone(220, .028, .37, .12);
       tone(369.99, .055, .32, .085);

@@ -7,7 +7,7 @@
   // buffer once. The same generator works synchronously for offline previews.
   let warming=false;
   function warmUp(ids) {
-    const todo=ids.filter(id=>id!=="portrait" && !sculpture.cache.has(id));
+    const todo=ids.filter(id=>id!=="workstation" && !sculpture.cache.has(id));
     if(warming || !todo.length) return;
     const idle=window.requestIdleCallback || (fn=>setTimeout(fn,40));
     const fallback=()=>{
@@ -44,6 +44,7 @@
     let scene=null, lastMorph, lastTarget;
     let position=0, changedAt=0, mix=0, previousLabel="";
     let w,h,light,scale,base,mobile,ink,paper,grid,labInset=0;
+    let viewX,viewY,viewScale;
     let yaw=-.31,frame,last=0;
     const cursor={x:0,y:0,tx:0,ty:0,dx:0,dy:0,force:0,active:false,
       turn:0,tilt:0,turnSpeed:0,tiltSpeed:0,dt:0};
@@ -140,49 +141,6 @@
       ctx.restore();
     }
 
-    // A static star field frames the portrait until the gallery comes into view.
-    function portraitSky(x,y,r,alpha) {
-      ctx.save();
-      ctx.translate(x,y);
-      ctx.scale(r,r);
-      ctx.globalAlpha=alpha;
-      const sun=ctx.createRadialGradient(0,0,.15,0,0,Math.min(1.6,y/r,(h-y)/r));
-      sun.addColorStop(0,light?"#ffae6060":"#fc601138");
-      sun.addColorStop(1,"#ff763000");
-      ctx.fillStyle=sun;
-      ctx.fillRect(-1.6,-1.6,3.2,3.2);
-      const orange=light?"#bb480a":"#ff904e";
-      ctx.lineWidth=1/r;
-      const orbit=ctx.createLinearGradient(-1,0,1,0);
-      orbit.addColorStop(0,orange);
-      orbit.addColorStop(.25,"transparent");
-      orbit.addColorStop(.75,"transparent");
-      orbit.addColorStop(1,orange);
-      ctx.strokeStyle=orbit;
-      for(const [radius,tilt] of [[1.18,-.44],[1.28,-.33]]){
-        ctx.globalAlpha=alpha*(radius<1.2?.52:.27);
-        ctx.beginPath();
-        ctx.ellipse(0,0,radius,.44,tilt,0,Math.PI*2);
-        ctx.stroke();
-      }
-      ctx.globalAlpha=alpha;
-      for(const [cx,cy,size] of [[-.86,-.59,.083],[.77,-.88,.043],[.99,.38,.065],[-1.12,.25,.032]]){
-        ctx.save();
-        ctx.translate(cx,cy);
-        ctx.scale(size,size);
-        ctx.fillStyle=orange;
-        ctx.beginPath();
-        ctx.moveTo(0,-1);
-        for(let k=0;k<4;k++){
-          ctx.quadraticCurveTo(.09,-.09,1,0);
-          ctx.rotate(Math.PI/2);
-        }
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-
     function paint() {
       if(!scene || !w || !h) return;
       ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
@@ -195,10 +153,9 @@
       base=(h+inset)*.5+scale*118;
       const progress=Math.min(1,position/.74);
       const intro=1-progress*progress*(3-2*progress);
-      const portraitScale=Math.min(w/(mobile?535:950),h/510);
-      const centerX=w*(mobile ? .5 : .728);
-      const centerY=mobile ? Math.max(h*.37,portraitScale*197) : h*.49;
-      if(intro)portraitSky(centerX,centerY,portraitScale*192,intro);
+      const workstationScale=Math.min(w/(mobile?455:895),h/430);
+      const centerX=w*(mobile ? .5 : .742);
+      const centerY=h*(mobile ? .47 : .49);
       ctx.globalAlpha=1-intro;
       if(intro<1)room();
       ctx.translate(w/2,base);
@@ -226,8 +183,11 @@
       const to=scene.ids[Math.min(low+1,scene.ids.length-1)];
       ctx.globalAlpha=1;
       ctx.save();
-      const zoom=scale+(portraitScale-scale)*intro;
-      ctx.translate((centerX-w/2)*intro,(centerY-base+166*portraitScale)*intro-39*scale*(1-intro));
+      const zoom=scale+(workstationScale-scale)*intro;
+      viewX=w/2+(centerX-w/2)*intro;
+      viewY=base+(centerY-base+174*workstationScale)*intro-39*scale*(1-intro);
+      viewScale=zoom;
+      ctx.translate(viewX-w/2,viewY-base);
       ctx.scale(zoom,zoom);
       const signal=typeof readSoundPulse==="function" && readSoundPulse();
       const blend=cloud.render(ctx,from,to,position-low,yaw,motion.matches?0:last,mix,mobile,motion.matches,cursor,signal);
@@ -331,13 +291,13 @@
     }
     function inspectModel(event){
       if(event.type==="pointermove" && event.pointerType==="touch")return;
-      // Ignore the intro, scattered particles between stops, and the stage.
-      if(!scene || scene.index===0 || Math.abs(lastMorph-scene.index)>.08)
+      // Ignore scattered particles between stops, and the stage.
+      if(!scene || !viewScale || Math.abs(lastMorph-scene.index)>.08)
         return clearComponent();
       const bounds=canvas.getBoundingClientRect();
-      const x=(event.clientX-bounds.left-w/2)/scale;
-      const y=(event.clientY-bounds.top-base)/scale+39;
-      const {hit,component}=cloud.pick(x,y,(event.pointerType==="touch"?16:12)/scale);
+      const x=(event.clientX-bounds.left-viewX)/viewScale;
+      const y=(event.clientY-bounds.top-viewY)/viewScale;
+      const {hit,component}=cloud.pick(x,y,(event.pointerType==="touch"?16:12)/viewScale);
       if(!hit)return clearComponent();
       if(component>=0){
         hovered=component;
@@ -358,11 +318,11 @@
     window.addEventListener("blur",clearComponent);
     window.addEventListener("scroll",clearComponent,{passive:true});
     function trackPointer(e) {
-      if(motion.matches || !e.isPrimary) return;
+      if(motion.matches || !viewScale || !e.isPrimary) return;
 
       const bounds=canvas.getBoundingClientRect();
-      cursor.tx=(e.clientX-bounds.left-w*.5)/scale;
-      cursor.ty=(e.clientY-bounds.top-base)/scale+39;
+      cursor.tx=(e.clientX-bounds.left-viewX)/viewScale;
+      cursor.ty=(e.clientY-bounds.top-viewY)/viewScale;
       if(!cursor.active) { cursor.x=cursor.tx; cursor.y=cursor.ty; }
       cursor.active=true;
     }

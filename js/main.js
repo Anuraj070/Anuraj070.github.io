@@ -497,7 +497,7 @@ function buildTrack() {
     id, model, title, label, el:document.querySelector('[data-chapter="'+id+'"]')
   });
   scenes = [
-    { id:"top", model:"portrait", title:"Intro", label:"ANURAJ SATAV", el:document.querySelector(".hero") },
+    { id:"top", model:"workstation", title:"Intro", label:"ANURAJ SATAV", el:document.querySelector(".hero") },
     ...gallery.map((p,i)=>({
       id:i ? "project-"+p.id : "projects", model:p.id, title:p.chapterTitle,
       label:workScenes[p.id][1], el:slides.children[i], project:true
@@ -531,6 +531,11 @@ function updateGallery() {
   const last=scenes.length-1;
   const distance=track.lastElementChild.offsetTop;
   const progress=Math.max(0,Math.min(last,scrollY*last/Math.max(1,distance)));
+  // Fade the intro copy before the workstation moves over it.
+  if(progress<=1 || activeScene===0){
+    const fade=Math.max(0,Math.min(1,(progress-.22)/.28));
+    scenes[0].el.style.setProperty("--intro-alpha",1-fade*fade*(3-2*fade));
+  }
   const next=Math.round(progress);
   const scene=scenes[next];
   if(activeScene!==next) {

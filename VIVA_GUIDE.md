@@ -16,7 +16,7 @@ This guide is tailored to **your exact portfolio codebase** (`index.html`, `styl
 
 ## 2. Live Demo Checklist (60 Seconds)
 
-1. Open `index.html` and scroll from the still portrait into the first particle model.
+1. Open `index.html` and scroll from the particle workstation into the first particle model.
 2. Press **`⌘K` / `Ctrl+K`** → show fast keyboard navigation.
 3. Click **Dark/Light toggle** → explain `data-theme` CSS custom properties + `localStorage`.
 4. Click **Case study** on **RepoMind** (point out PR #2 exact attribution!) and **GharSetu** (point out honest prototype status!).
