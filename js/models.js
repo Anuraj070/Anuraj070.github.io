@@ -133,17 +133,16 @@ function createSculptures(ratings) {
         for(let j=0;j<4;j++){
           for(let x=-119;x<116;x+=9)box(x,-201+j*24,41,4,1,1,.42);
         }
-        const prices=[10,22,16,24,39,27,31,49,54,43,48,35,26,44,54,68,57,63,79,74,88];
-        for(let k=1;k<prices.length;k++){
-          const x=-126+12*k, a=prices[k-1], b=prices[k];
-          const ink=b>a?orange:chalk;
-          const y=-119-(a+b)/2;
-          const height=Math.abs(a-b);
-          box(x,y,35,7,height,3,ink);
-          box(x,y,36,1.6,height+9+(k%3)*3,1,ink);
-          const volume=5+(k*13%17);
-          box(x,-88-volume/2,39,7,volume,2,b>a?steel:.42);
+        // Equal-sized particle templates keep the density consistent when a
+        // short candle grows. Each wick is separate so the body cannot hide it.
+        for(let k=0;k<20;k++){
+          const x=-114+12*k;
+          partId=4; box(x,-160,35,7,14,3,chalk);
+          partId=5; box(x,-171,36,1.8,8,1,chalk);
+          partId=6; box(x,-149,36,1.8,8,1,chalk);
+          partId=7; box(x,-95,39,7,14,2,steel);
         }
+        partId=0;
 
         // Brushed deck, individual keys, trackpad, recessed front lip and ports.
         box(0,-61,-38,288,10,184,.36);
@@ -178,8 +177,12 @@ function createSculptures(ratings) {
         }
         partId=1;
         code("def score(x):",-185,-321,-8,17,chalk);
+        partId=8;
         code("return x.mean()",-166,-306,-8,16,orange);
-        code(">>> _",-185,-282,-8,16,steel);
+        partId=9;
+        code(">>>",-185,-282,-8,16,steel);
+        partId=10;
+        box(-145,-273,-8,2.4,14,1,orange);
         partId=2;
         const line=[[45,-289,36],[67,-310,36],[91,-302,36],[115,-331,36],[137,-322,36],[164,-354,36]];
         line.forEach((p,i)=>{
@@ -823,6 +826,71 @@ function makeCloud() {
         break;
     }
   }
+  // Synthetic intraday tape. Each candle opens at the previous close.
+  // Fixed sample paths keep scroll reversals and low frame rates consistent.
+  const prices=[10,22,16,24,39,27,31,49,54,43,48,35,26,44,54,68,57,63,79,74,
+    88,72,81,60,67,50,58,40,47,65,54,72,61,47,33,44,27,20,34,41,24,30,18,26];
+  const tape=prices.map((open,i)=>{
+    const close=prices[(i+1)%prices.length];
+    const turn=i%2 ? -1 : 1;
+    const ticks=[open,open+turn*5,open-turn*4,(open+close)/2,
+      close+turn*6,close-turn*5,close+turn*2,close];
+    return {ticks,volume:6+(i*13%16)};
+  });
+  const candles=Array.from({length:20},()=>({}));
+  function updateTape(ms){
+    const now=ms/1580, bar=Math.floor(now), age=now-bar;
+    const shift=smooth(Math.min(1,age*4));
+    for(let k=0;k<candles.length;k++){
+      const j=(k+20-bar%20)%20;
+      const latest=j===19;
+      const recycled=latest && shift<.5;
+      const column=recycled ? -1 : j;
+      const {ticks,volume}=tape[(column+bar+tape.length)%tape.length];
+      const progress=latest && !recycled ? age : 1;
+      const step=progress*(ticks.length-1);
+      const n=Math.min(ticks.length-2,Math.floor(step));
+      const open=ticks[0], close=ticks[n]+smooth(step-n)*(ticks[n+1]-ticks[n]);
+      let high=close,low=close;
+      for(let h=0;h<=n;h++){
+        high=Math.max(high,ticks[h]);
+        low=Math.min(low,ticks[h]);
+      }
+      // Recycle the oldest group while it is invisible at the screen edge.
+      const c=candles[k];
+      c.dx=12*(column+1-shift-k);
+      c.alpha=latest ? Math.abs(2*shift-1) : 1;
+      const top=-119-Math.max(open,close), bottom=-119-Math.min(open,close);
+      c.body=Math.max(1.8,bottom-top);
+      c.y=(top+bottom)/2;
+      c.upper=Math.max(0,top+119+high);
+      c.lower=Math.max(0,-119-low-bottom);
+      c.volume=volume*(.14+.86*progress);
+      c.accent=close>=open ? 1 : 0;
+    }
+  }
+
+  // Type both Python lines, then hold at the prompt before starting over.
+  const lines=[
+    {x:-185,y:-312,width:10.24,length:13,start:0},
+    {x:-166,y:-297,width:9.63,length:15,start:1470},
+    {x:-185,y:-273,width:9.63,length:3,start:3120}
+  ];
+  function typeCode(ms){
+    const time=ms%7500;
+    for(const line of lines){
+      const letters=Math.max(0,Math.min(line.length,Math.floor((time-line.start)/96)));
+      line.end=line.x+letters*line.width;
+    }
+    const active=time<1470?lines[0]:time<3120?lines[1]:lines[2];
+    return {x:active.end+(time>3420?9:1),y:active.y,
+      blink:time<3420 || Math.floor(time/480)%2===0,
+      opacity:1-smooth(Math.max(0,(time-7100)/400))};
+  }
+
+  // Hold the current glyphs and candle positions during a morph. Resume
+  // from that same frame on return, even after a long stay in another scene.
+  let deskTime=0, previousClock;
   function render(target,from,to,progress,yaw,clock,mix,small,still,cursor,signal) {
     const a=get(from);
     rgba.fill(0);
@@ -839,6 +907,12 @@ function makeCloud() {
     }
     const intro=from==="workstation"?1-t:0;
     const motion=still?0:1;
+    if(!still && intro===1 && previousClock!==undefined){
+      deskTime+=Math.min(100,Math.max(0,clock-previousClock));
+    }
+    previousClock=clock;
+    if(intro)updateTape(still?1100:deskTime);
+    const caret=intro ? typeCode(still?3500:deskTime) : null;
     const angle=yaw+motion*cursor.turn*(1-.6*intro);
     const tilt=motion*cursor.tilt;
     const c=Math.cos(angle), s=Math.sin(angle), pitch=.255+.155*intro;
@@ -891,9 +965,32 @@ function makeCloud() {
         x=x*cosSpin-z*sinSpin;
         z=ox*sinSpin+z*cosSpin;
       }
+      // Modify only the workstation endpoint. At the end of the morph every
+      // particle has exactly the position and opacity of the next model.
+      const id=intro ? a[i+5] : 0;
+      let visibility=1, ink=a[i+4];
+      if(id>=4 && id<=7){
+        const bar=candles[Math.round((a[i]+114)/12)];
+        let liveY;
+        if(id===4) liveY=bar.y+(a[i+1]+160)*bar.body/14;
+        if(id===5) liveY=bar.y-bar.body/2+(a[i+1]+167)*bar.upper/8;
+        if(id===6) liveY=bar.y+bar.body/2+(a[i+1]+153)*bar.lower/8;
+        if(id===7) liveY=-88+(a[i+1]+88)*bar.volume/14;
+        x+=bar.dx*(1-f);
+        y+=(liveY-a[i+1])*(1-f);
+        visibility=bar.alpha;
+        ink=id===7 ? 0 : bar.accent;
+      }else if(id===10){
+        x+=(caret.x+145)*(1-f);
+        y+=(caret.y+273)*(1-f);
+        visibility=still || caret.blink ? caret.opacity : 0;
+      }else if(id===1 || id===8 || id===9){
+        const line=lines[id===1?0:id-7];
+        visibility=a[i]<line.end ? caret.opacity : 0;
+      }
       let shine=0;
       if(mesh){
-        const part=parts[mesh[i+5]];
+        const part=parts[model==="workstation" && mesh[i+5]>=8 ? 1 : mesh[i+5]];
         y+=part.y+part.sy*y+part.slope*x;
         x+=part.x+part.sx*x;
         z+=part.z;
@@ -906,7 +1003,7 @@ function makeCloud() {
         }
       }
       const depth=x*s+z*c;
-      if(intro && a[i+5]) y+=a[i+5]===2 ? -floatY : floatY;
+      if(id && (id<4 || id>=8)) y+=id===2 ? -floatY : floatY;
       x=x*c-z*s;
       y+=(y+191)*(ct-1)-depth*st-pitch*depth;
       if(boardPickable){
@@ -934,7 +1031,7 @@ function makeCloud() {
       const v=510+y*1.36;
       if(u<0||u>=size-1||v<0||v>=size-1) continue;
       const p=((v|0)*size+(u|0))*4;
-      const startTag=a[i+4], endTag=b[i+4];
+      const startTag=ink, endTag=b[i+4];
       const startAccent=board && startTag>=2 ? highlights[startTag-2] : startTag;
       const endAccent=board && endTag>=2 ? highlights[endTag-2] : endTag;
       const material=endAccent*f+startAccent*(1-f);
@@ -942,7 +1039,7 @@ function makeCloud() {
       const accent=tint+(1-tint)*Math.min(1,shine)*.72;
       const lightShift=1+.22*(s+.31)*x/135;
       const luminance=(a[i+3]+(b[i+3]-a[i+3])*f)*lightShift;
-      const opacity=energy*.34*(luminance+.23*swell+.16*accent+glow*.17+shine*.29);
+      const opacity=(visibility+(1-visibility)*f)*energy*.34*(luminance+.23*swell+.16*accent+glow*.17+shine*.29);
       const r=base+(7+180*mix)*accent+110*heat;
       const g=base+(-122+169*mix)*accent-58*heat;
       const blue=base-214*(1-mix)*accent-125*heat;
